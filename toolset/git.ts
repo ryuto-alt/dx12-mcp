@@ -13,8 +13,8 @@ import { engine, reg, run } from "./core.ts";
 //  ★エンジンが古くてこれらの method を持たないときは E_ENGINE_TOO_OLD(「エンジンが古いため使えません」)で返す。
 // ════════════════════════════════════════════════════════════════
 
-/** Git / GitHub の追加ツール(M-1)が入る予定のエンジンの版(表示用。リリース時に確定する。判定には使わない = 版に頼らず method の有無で見る)。 */
-export const GIT_MCP_MIN_ENGINE = "3.1.0";
+/** Git / GitHub の追加ツール(M-1)が入ったエンジンの版(表示用。判定には使わない = 版に頼らず method の有無で見る)。 */
+export const GIT_MCP_MIN_ENGINE = "3.1.0-pre";
 
 /** エンジンへ撃つ。method をエンジンが持たない(古い)なら、打ち間違いではなく更新の案内にする。 */
 export async function g(method: string, args: Record<string, unknown>): Promise<unknown> {
@@ -22,12 +22,12 @@ export async function g(method: string, args: Record<string, unknown>): Promise<
     return await engine.call(method, args);
   } catch (e: any) {
     if (e?.errName === "E_UNKNOWN_TOOL" || e?.code === 8 || /unknown method/i.test(String(e?.message ?? ""))) {
-      const err: any = new Error(`このエンジンは新しい Git 機能に対応していません。Git 強化を含むビルド（v${GIT_MCP_MIN_ENGINE} 以降の予定）に更新してください: method '${method}' をエンジンが持たない`);
+      const err: any = new Error(`このエンジンは新しい Git 機能に対応していません。Git 強化を含むビルド（v${GIT_MCP_MIN_ENGINE} 以降）に更新してください: method '${method}' をエンジンが持たない`);
       err.errName = "E_ENGINE_TOO_OLD";
       err.errCause = "エンジンが古いか、Git / GitHub の MCP 強化を含まないビルド。名前の打ち間違いではない";
       err.errFix = [
         { tool: "dx12_doctor", args: {}, why: "エンジンの版とマニフェストを確認する" },
-        { why: `Git 強化を含むエンジン(v${GIT_MCP_MIN_ENGINE} 以降の予定。版は未確定)へ更新、または最新をビルドして再起動する。MCP サーバ(Node)の再起動は要らない` },
+        { why: `Git 強化を含むエンジン(v${GIT_MCP_MIN_ENGINE} 以降)へ更新、または最新をビルドして再起動する。MCP サーバ(Node)の再起動は要らない` },
       ];
       throw err;
     }
