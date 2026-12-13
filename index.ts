@@ -15,8 +15,13 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 
 // ツールの登録(shell 5 本 + 旧 220 本)は toolset/all.ts の import 順。順序を入れ替えない。
 import "./toolset/all.ts";
+import { SURFACE } from "./toolRuntime.ts";
+import { installCompactList } from "./listCompact.ts";
 
 export { TOOL_PARAM_KEYS } from "./toolset/core.ts";
+
+// 既定の core 面は tools/list を詰めて 60KB 以下にする(MOD-MCP-07。full / shell / legacy は従来のまま)。
+if (SURFACE === "core") installCompactList(server);
 
 const transport = new StdioServerTransport();
 await server.connect(transport);

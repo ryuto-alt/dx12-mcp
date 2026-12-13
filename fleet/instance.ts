@@ -5,8 +5,11 @@
 //   projects/<id>/         使い捨てプロジェクト(停止後も 24 時間は残す)
 //
 // ★exe は実コピー。実行中イメージはハードリンク名でも上書き・削除できないので、リンクにするとビルドの LNK1104 が消えない。
-//   ハードリンクにするのは dxcompiler.dll / dxil.dll(再ビルドされないサードパーティ製の大きい DLL)と GameRuntime.exe(エンジンは実行せず、
-//   dx12_build_game が出力へコピーする材料)だけ。shaders / assets はビルドが上書きするので実コピー。
+//   ハードリンクにするのは dxcompiler.dll / dxil.dll / D3D12\**(Agility SDK。再ビルドされないサードパーティ製)と GameRuntime.exe(エンジンは実行せず、
+//   dx12_build_game が出力へコピーする材料)だけ。
+//   ★既知のトレードオフ: D3D12Core.dll は fleet のエンジンがロードする(実行中イメージ)ので、エンジン稼働中はどのリンク名からも
+//   上書き・削除できない。W05-03 の redist コピー(build/release/D3D12)や Agility のバージョン更新は、エンジンを止めるか
+//   copy_if_different にしないとロックで失敗しうる。shaders / assets はビルドが上書きするので実コピー。
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,6 +22,21 @@ export const ENGINE_EXE = "DX12Engine.exe";
 // ハードリンクにしてよいファイル: 再ビルドされない大きい DLL と、実行されない GameRuntime.exe(dx12_build_game が出力へコピーする材料。
 // エンジンは GameRuntime.exe を実行しないので、リンクしても上書き・削除をロックしない)。
 const LINKABLE_DLLS = new Set(["dxcompiler.dll", "dxil.dll", "gameruntime.exe"]);
+
+/** src\D3D12 を dst\D3D12 へ再帰で運ぶ(Agility SDK の D3D12Core.dll 等。第三者製で再ビルドされないのでハードリンク、失敗したら実コピー)。 */
+export function materializeD3D12(srcDir: string, dstDir: string, linked: string[], rel = "D3D12"): number {
+  let copied = 0;
+  fs.mkdirSync(dstDir, { recursive: true });
+  for (const ent of fs.readdirSync(srcDir, { withFileTypes: true })) {
+    const from = path.join(srcDir, ent.name);
+    const to = path.join(dstDir, ent.name);
+    if (ent.isDirectory()) { copied += materializeD3D12(from, to, linked, `${rel}/${ent.name}`); continue; }
+    if (!ent.isFile()) continue;
+    try { fs.linkSync(from, to); linked.push(`${rel}/${ent.name}`); }
+    catch { fs.copyFileSync(from, to); copied += fs.statSync(from).size; }
+  }
+  return copied;
+}
 
 export type SourceBuild = {
   dir: string;
@@ -89,8 +107,16 @@ export function materializeBin(src: SourceBuild, dstBin: string): { exePath: str
           catch { fs.copyFileSync(from, path.join(dstBin, f)); copiedBytes += st.size; }
         }
       }
+      const d3d12Src = path.join(src.dir, "D3D12");
+      if (statOrNull(d3d12Src)?.isDirectory()) copiedBytes += materializeD3D12(d3d12Src, path.join(dstBin, "D3D12"), linked);
       if (src.shadersDir) fs.cpSync(src.shadersDir, path.join(dstBin, "shaders"), { recursive: true, force: true });
       if (src.assetsDir) fs.cpSync(src.assetsDir, path.join(dstBin, "assets"), { recursive: true, force: true });
+      // マテリアルグラフは実行時に ForwardGraph.hlsl を include してコンパイルする。exe のコピーからはリポジトリの shaders/ が
+      // 見えないので、exe 隣の shaders-src/（配布の形）として写す（2026-11-06。無いとグラフ材質が全部コンパイル失敗した）。
+      // ★ジャンクションにはしない: dstBin は上の rmSync で再帰削除されるので、リンク先の本体が消える。
+      const shaderSrc = [path.join(src.dir, "shaders-src"), path.join(src.dir, "..", "..", "shaders")]
+        .find((c) => statOrNull(c)?.isDirectory());
+      if (shaderSrc) fs.cpSync(shaderSrc, path.join(dstBin, "shaders-src"), { recursive: true, force: true });
       const after = fs.statSync(src.exe);
       const copied = fs.statSync(path.join(dstBin, ENGINE_EXE));
       if (after.mtimeMs !== before.mtimeMs || after.size !== before.size || copied.size !== after.size) throw new BuildInProgress("コピー中に元の exe が変わった(ビルド中)");

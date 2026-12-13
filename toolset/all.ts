@@ -40,6 +40,12 @@ import "./sequenceCore.ts";
 import "./pathTracer.ts";
 // 仮想ジオメトリ(Nanite 風): dx12_vg_stats / dx12_set_virtual_geometry。legacy 面には出さない。full 面ではパストレーサーの次。
 import "./virtualGeometry.ts";
+// 材質シェーディング設定(マルチスキャッタ): dx12_get_shading / dx12_set_shading。legacy 面には出さない。full 面では仮想ジオメトリの次。
+import "./shading.ts";
+// 品質プリセット(FU-E-40): dx12_get_quality_preset / dx12_set_quality_preset。legacy 面には出さず、どの面でも tools/list には出さない(長尾)。
+import "./qualityPreset.ts";
+// Git / GitHub の追加ツール(M-1。履歴・差分・ステージ・退避・保存点・LFS・競合・PR・Issue・Actions・リリースの 43 本)。legacy 面には出さず、どの面でも tools/list には出さない(長尾)。
+import "./gitOps.ts";
 // Lua で仕掛けて N フレーム進めて読む合成ツール(dx12_lua_step)。eval_lua と同じく guarded。legacy 面には出さない。full 面では仮想ジオメトリの次。
 import "./luaStep.ts";
 // 書き換えられない正解(dx12_oracle。Q2): 金画像・性能予算・封印台帳。seal だけ guarded。legacy 面には出さない。full 面では lua_step の次。
@@ -57,3 +63,7 @@ import "./jobs.ts";
 import "./editorTools.ts";
 // 宣言的シーン生成(M11): dx12_apply_scene_spec(core)+ dx12_scene_spec_export(長尾)。仕様 JSON を差分適用 → 自動検証 → 失敗は specPatch で返す。中身は ../sceneSpec/。
 import "./sceneSpec.ts";
+// 視覚回帰と性能ゲート(MCP-01): dx12_visual / dx12_perf_gate。legacy 面には出さない長尾ツール(tools/list には出さず dx12_call で使う)。
+import "./visual.ts";
+// 視覚レビュー(MCP-03b / DN1): dx12_shot_review。legacy 面には出さない長尾ツール(tools/list には出さず dx12_call で使う)。
+import "./review.ts";

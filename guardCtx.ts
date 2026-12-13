@@ -21,7 +21,11 @@ export function isGuardApproved(): boolean { return guardApproval.getStore()?.ap
  */
 export const GUARDED_METHODS: ReadonlySet<string> = new Set([
   "eval_lua", "delete_asset", "build_game", "net_launch_test_client",
-  "git_checkout", "git_merge", "git_merge_abort", "git_commit", "git_push", "git_pull", "git_fetch",
+  "git_checkout", "git_merge", "git_merge_abort", "git_commit", "git_push", "git_pull",
+  "git_discard", "git_restore_file", "git_revert", "git_stash_apply", "git_stash_drop",
+  "git_checkpoint_restore", "git_scene_resolve", "git_branch_delete", "git_lfs_unlock",
+  "gh_pr_create", "gh_pr_checkout", "gh_pr_merge", "gh_pr_comment",
+  "gh_issue_create", "gh_issue_comment", "gh_issue_close", "gh_run_rerun", "gh_release_create",
 ]);
 
 // ── 冪等キーのサブキー ──────────────────────────────────────────────────────────

@@ -4,20 +4,28 @@ import type { ToolEntry } from "./catalog.ts";
 
 /**
  * 公開するツール面(surface)。環境変数 DX12_MCP_SURFACE(または互換の DX12_MCP_TOOLSET)で選ぶ。
- *   full   … shell 5 本 + 旧 220 本(既定。M1〜M3 の間は何も壊さない。outputSchema だけ削っている)
- *   core   … shell 5 本 + Core 28 本 + dx12_batch + dx12_call_guarded(計 35 本)。旧 220 名は dx12_call の別名で恒久サポート
+ *   core   … (MOD-MCP-07 / W2-DN7。M3 評価後に既定へ)shell 5 本 + フリート・ジョブ・エディタ操作 + Core 28 本 + dx12_batch + dx12_call_guarded(計 40 本)。
+ *            旧 220 名は dx12_call の別名で恒久サポート(名前・引数・返り値は旧ツールのまま)
+ *   full   … 現在の既定。shell 5 本 + 旧 220 本(outputSchema だけ削っている)
  *   shell  … shell 5 本だけ(旧ツールも Core も dx12_call 経由。tools/list は約 10 KB)
  *   legacy … 旧 220 本だけ(shell も instructions も出さない。outputSchema も残す = M0 と同一の回帰基準)
  */
 export type Surface = "full" | "core" | "shell" | "legacy";
+
+/**
+ * 既定の面。MOD-MCP-07 の最終形は core だが、M3 の評価(MCP-14 と同じ run_e2e)で合格数が full / 素の core 以上と確認できるまで full のまま据え置く(W2-DN7 レビュー指摘)。
+ * 評価が通ったらこの 1 行を "core" にし、defaultSurface.test.ts の DEFAULT 期待と docs / install の記述を core に合わせる。
+ * core 面そのもの(listCompact で 60KB 以下)は DX12_MCP_SURFACE=core で今すぐ使える。
+ */
+export const DEFAULT_SURFACE: Surface = "full";
 
 export function parseSurface(surface: string | undefined, toolset?: string | undefined): Surface {
   const pick = (v: string | undefined): Surface | null => {
     const s = (v ?? "").trim().toLowerCase();
     return s === "full" || s === "core" || s === "shell" || s === "legacy" ? s : null;
   };
-  // DX12_MCP_SURFACE が有効ならそれが正。無ければ従来の DX12_MCP_TOOLSET(full/legacy/shell、設計書どおり core も可)。
-  return pick(surface) ?? pick(toolset) ?? "full";
+  // DX12_MCP_SURFACE が有効ならそれが正。無ければ従来の DX12_MCP_TOOLSET(full/legacy/shell/core)。どちらも無ければ DEFAULT_SURFACE。
+  return pick(surface) ?? pick(toolset) ?? DEFAULT_SURFACE;
 }
 
 export const SURFACE: Surface = parseSurface(process.env.DX12_MCP_SURFACE, process.env.DX12_MCP_TOOLSET);

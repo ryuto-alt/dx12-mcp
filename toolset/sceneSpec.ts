@@ -20,6 +20,7 @@ import { runSceneSpec, SpecCache, type SpecResult } from "../sceneSpec/index.ts"
 import { exportScene } from "../sceneSpec/export.ts";
 import type { PatchOp } from "../sceneSpec/types.ts";
 import { getJobs } from "../jobs/runtime.ts";
+import { REVIEW_FLAG_DESC, withMiniReview } from "../reviewHook.ts";
 import { isTerminal } from "../jobs/types.ts";
 
 export const APPLY_SPEC_TOOL = "dx12_apply_scene_spec";
@@ -56,6 +57,7 @@ export const APPLY_SPEC_SHAPE: Record<string, z.ZodTypeAny> = {
   }).passthrough()]).optional().describe("自動検証。false で全部省く。仕様の verify より優先。"),
   prune: z.boolean().optional().describe("true で、この仕様(同じ name)が前に作ったが今の仕様に無いエンティティを消す。手で置いた物・他の仕様の物は消さない。削除なので承認が要る(dx12_call_guarded / confirm:true)。"),
   detail: z.number().int().min(1).max(500).optional().describe("plan に各 action を何件まで載せるか(既定 60。件数の多い仕様の応答を小さくする)。"),
+  review: z.boolean().optional().describe(REVIEW_FLAG_DESC),
   async: z.boolean().optional().describe("true で大規模な仕様をジョブ(dx12_job_start kind:'scene_spec')として非同期に実行し、job id を返す(進捗は dx12_job_status)。上限は 5,000 体。"),
 };
 
@@ -172,7 +174,11 @@ async function invokeApply(rawArgs: Record<string, unknown> | undefined, extra?:
       engine, cache: SPEC_CACHE, looks: LOOK_IDS, onProgress: progressFromExtra(extra),
       callTool: (name, a) => callRegistryTool(name, a),
     }, { spec: args.spec, specRef: args.specRef as string | undefined, patch: args.patch as PatchOp[] | undefined, mode, verify: args.verify, prune: args.prune === true, detail: args.detail as number | undefined });
-    if (r.ok) return okResult(r.data);
+    if (r.ok) {
+      const res = okResult(r.data);
+      // review:true — 適用した後に hero 1 視点のミニレビューを付ける（plan は何も変えないので付けない）。
+      return args.review === true && mode === "apply" ? withMiniReview(res, "scene") : res;
+    }
     const body = bodyFromFailure(r, args);
     recordError({ at: Date.now(), tool: APPLY_SPEC_TOOL, code: body.code, message: body.message });
     return errorResult(body);

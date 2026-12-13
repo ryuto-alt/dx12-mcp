@@ -56,7 +56,7 @@ const sent = (m: string) => mock.received.filter((r) => r.method === m);
 // ─────────────────────────────────────────────────────────────────────────────
 console.log("[1] guarded ゲート");
 {
-  check("guardCtx.GUARDED_METHODS は catalog の GUARDED_NAMES(dx12_ 除く)と同じ 11 件", GUARDED_METHODS.size === 11 && [...GUARDED_NAMES].every((n) => GUARDED_METHODS.has(n.replace(/^dx12_/, ""))) && [...GUARDED_METHODS].every((m) => GUARDED_NAMES.has("dx12_" + m)));
+  check("guardCtx.GUARDED_METHODS は catalog の GUARDED_NAMES(dx12_ 除く)と同じ 28 件", GUARDED_METHODS.size === 28 && [...GUARDED_NAMES].every((n) => GUARDED_METHODS.has(n.replace(/^dx12_/, ""))) && [...GUARDED_METHODS].every((m) => GUARDED_NAMES.has("dx12_" + m)));
   // エンジンクライアント単体(承認の文脈がある / 無い)
   const cl = new EngineClient("127.0.0.1", mock.port, 3000, { backoffMs: [] });
   reset();

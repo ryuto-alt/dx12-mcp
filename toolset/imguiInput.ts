@@ -113,6 +113,7 @@ regRaw(
       + "返る値: 画像 + {path, width, height, source:'backbuffer+imgui', virtualCursor}。",
     inputSchema: {
       path: z.string().optional().describe("保存先 PNG(絶対パス推奨)。省略で CWD の mcp_imgui_screenshot.png。"),
+      hideCursor: z.boolean().optional().describe("true で仮想カーソル(矢印・クリックの波紋)を絵に写さない(UI ゴールデン用)。省略 = 写す。"),
     },
     annotations: { title: "ImGui込みスクリーンショット", openWorldHint: false, readOnlyHint: true },
   },
@@ -138,16 +139,18 @@ reg(
     deterministic: z.boolean().optional().describe("true で dt を固定し、再現するステップにする。"),
     dt: z.number().optional().describe("固定 dt(秒)。既定 1/60 = 0.016667。deterministic:true のときだけ有効。"),
     hold: z.boolean().optional().describe("進めた後に時間を止めるか(既定 true)。deterministic:true のときだけ有効。false で従来どおり走らせ続ける。"),
+    reset_particles: z.boolean().optional().describe("true でエディタの粒子・乱数列・放出の端数を初期へ戻してから進める。deterministic:true のときだけ有効。省略時は実 dt で進んだ後の最初の 1 回だけ自動で戻す(分割ステップは連続する)。"),
   },
   {},
-  ({ frames, deterministic, dt, hold }) => run(() => engine.call("step_frames", { frames, deterministic, dt, hold })),
+  ({ frames, deterministic, dt, hold, reset_particles }) => run(() => engine.call("step_frames", { frames, deterministic, dt, hold, reset_particles })),
 );
 
 reg(
   "dx12_perf_stats",
   "パフォーマンス統計",
   "直近 window フレーム(既定60)の性能統計を即時取得。fps / frameMs(avg,min,max,p95) / cpu(workMs,fenceWaitMs,presentMs) / "
-  + "gpuPassMs(total, shadows, depthPrepass, prepassSsao, clusterCull, raytracing, rtScreen, rtReflection, ddgi, screenSpaceGi, volFog, hiZ, mainScene, particles, postFx, ui, vgCull, clouds, cloudShadow, rtShadowDenoise "
+  + "gpuPassMs(total, shadows, depthPrepass, prepassSsao, clusterCull, raytracing, rtScreen, rtReflection, ddgi, screenSpaceGi, volFog, hiZ, mainScene, particles, postFx, ui, vgCull, clouds, cloudShadow, rtShadowDenoise, "
+  + "upscale, vgShadow, shadowCsm, shadowLocal, screenShadow, rtLocalShadow, ssLighting, skinning, characters, transparent, water, foliage, atmosphere, godRays, decals, vfxSim, vfxDraw, vfxLighting, vfxShadow, reactive, taa, dof, motionBlur, autoExposure, localExposure, bloom, lensFx, colorLut, uber, editorOverlay, gameHud "
   + "※約3フレーム遅れのGPUタイムスタンプ。raytracing = DXR の BLAS 遅延構築 + TLAS の毎フレーム再構築(加速構造だけ)、"
   + "rtScreen = RT サン影 + RT-AO + RT デバッグのスクリーン空間パス。rtReflection = RT 反射(トレース + フィルタ + SSR との合成)。どちらも DXR OFF なら 0。vgCull = 仮想ジオメトリ(Nanite 風)の GPU カリング。既定 OFF なら 0。clouds / cloudShadow = ボリュメトリック雲と雲の影。雲 OFF なら 0。rtShadowDenoise = RT 影デノイザ(時間蓄積 + 空間フィルタ。rtScreen の内数。shadowDenoise=false なら 0)) / "
   + "drawCalls / culled / triangles / vsync / fpsLimit / scene(エンティティ内訳・shadows/ssao) と "

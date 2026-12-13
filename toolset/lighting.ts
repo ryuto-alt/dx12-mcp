@@ -4,6 +4,7 @@ import { z } from "zod";
 import { argError, LIGHTING_PRESETS, v3 } from "../sceneTools.ts";
 import { describeLooks, LOOK_TAGS, resolveLook } from "../lookDev.ts";
 import { definedOnly, verifyApplied } from "../paramGuard.ts";
+import { REVIEW_FLAG_DESC, withMiniReview } from "../reviewHook.ts";
 import { engine, reg, run } from "./core.ts";
 import { enumOf } from "./pick.ts";
 
@@ -65,9 +66,14 @@ reg(
   + "太陽(平行光)が無いシーンではポストだけ適用される。",
   {
     preset: enumOf(LIGHTING_PRESETS).describe("プリセット名。"),
+    review: z.boolean().optional().describe(REVIEW_FLAG_DESC),
   },
   { idempotentHint: true },
-  ({ preset }) => run(() => engine.call("apply_lighting_preset", { preset })),
+  async ({ preset, review }) => {
+    const res = await run(() => engine.call("apply_lighting_preset", { preset }));
+    // review:true — 適用した後に scene を hero 1 視点でミニレビューする。
+    return review === true ? withMiniReview(res, "scene") : res;
+  },
 );
 
 // ── 絵作り(ルック): 光 + 空気 + グレーディングを 1 セットで当てる ──

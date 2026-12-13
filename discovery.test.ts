@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 process.env.DX12_MCP_PORT = "1";   // エンジンには繋がない(同梱スナップショット + 登録済みツールだけで検索する)
+process.env.DX12_MCP_SURFACE ??= "full";   // 既定は core(MOD-MCP-07)。このテストは full 面を前提にする
 process.env.DX12_MCP_CONNECT_BACKOFF_MS = "0";   // 繋がらない前提なので接続の再試行を待たない(describe のたびに待つと遅い)
 await import("./toolset/all.ts");
 const { shell } = await import("./toolset/shell.ts");

@@ -35,8 +35,8 @@ export async function listTools(toolset = "legacy") {   // toolset = DX12_MCP_SU
 // M3 で tools/list の annotations に destructiveHint:true を足した guarded な旧ツール(ヒントを足しただけで、許可・確認は緩めていない)。
 // 旧ツールの「意味的な同一性」の比較では、この 1 キーだけを両側から外す(足したこと自体は toolSurface.test.ts が別に検査する)。
 export const M3_DESTRUCTIVE_HINT_ADDED = [
-  "dx12_eval_lua", "dx12_net_launch_test_client", "dx12_git_checkout", "dx12_git_merge", "dx12_git_merge_abort",
-  "dx12_git_commit", "dx12_git_push", "dx12_git_pull",
+  // dx12_git_checkout / merge / merge_abort / push / pull は Git 強化で toolset/git.ts 自体が destructiveHint を持つようになったので、ここからは外した
+  "dx12_eval_lua", "dx12_net_launch_test_client", "dx12_git_commit",
 ];
 
 /**

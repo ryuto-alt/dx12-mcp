@@ -11,7 +11,7 @@ import { ManifestStore } from "./manifest.ts";
 import { Catalog, CONDITIONAL_GUARDED, CONDITIONAL_WRITE, buildCatalog, type ParamDoc, type ToolDoc, type ToolEntry } from "./catalog.ts";
 import { CONSOLIDATED, CORE_GUARDED_TOOL, RENDER_SETTING_TARGETS, rewriteFixToCore, routeConsolidated, toCoreCall } from "./coreSpec.ts";
 import { SearchIndex } from "./search.ts";
-import { envelope, nearest, type ErrorBody, type Fix } from "./errors.ts";
+import { clearRepeatMarks, envelope, dropSelfFixes, guardRepeatedFix, nearest, routeFixViaCall, tidyUnknownToolSuggestions, type ErrorBody, type Fix } from "./errors.ts";
 import { structureError } from "./structure.ts";
 import { validateAgainstParams, validateAgainstShape } from "./validate.ts";
 import { runDoctor } from "./doctor.ts";
@@ -169,7 +169,7 @@ export class ShellRuntime {
     await this.refresh();
     let doc = this.catalog.resolve(name);
     if (!doc) { await this.refresh(true); doc = this.catalog.resolve(name); }
-    if (!doc) return errorResult(this.unknownToolBody(name, {}));
+    if (!doc) return errorResult(this.unknownToolBody(name, {}, "describe"));
     let params = doc.params;
     const t = String(input.target ?? "").trim().toLowerCase();
     let shown: unknown = params;
@@ -261,7 +261,7 @@ export class ShellRuntime {
     return textResult(out);
   }
 
-  private unknownToolBody(name: string, args: Record<string, unknown>): ErrorBody {
+  private unknownToolBody(name: string, args: Record<string, unknown>, scope: string = ""): ErrorBody {
     const names = this.catalog.names();
     const bare = name.replace(/^dx12_/, "");
     const near = nearest(bare, names.map((n) => n.replace(/^dx12_/, "")), 5).map((n) => this.catalog.resolve(n)?.id ?? n);
@@ -272,11 +272,23 @@ export class ShellRuntime {
     if (near[0]) fix.push({ tool: near[0], args, why: `'${name}' に最も近い名前で撃ち直す` });
     fix.push({ tool: "dx12_tool_search", args: { query: bare.replace(/_/g, " ") }, why: "名前で検索する" });
     if (!near[0] && hits[0]) fix.push({ tool: hits[0], args, why: `意味の近い候補(確信度は低い。dx12_tool_describe で引数を確認してから使う)` });
-    return {
+    // ★直接呼べない名前(tools/list に無いツール・エンジンの method 名)は dx12_call の形で示す(BUG-14)。同じ案を 2 回返したら打ち切りの文面へ。
+    return guardRepeatedFix(tidyUnknownToolSuggestions(dropSelfFixes({
       code: "E_UNKNOWN_TOOL", message: `ツール/メソッド '${name}' は無い`, cause: "名前の打ち間違いか、エンジンにまだ無い method",
-      didYouMean: dym, fix, docs: "dx12_tool_search {query}",
-      details: { manifest: this.manifestInfo(), hint: "エンジンに method を足した直後なら、エンジンを再ビルド・再起動してからもう一度撃つ(MCP サーバの再起動は不要)" },
-    };
+      didYouMean: dym, fix: routeFixViaCall(fix, (n) => this.isDirectlyCallable(n), (n) => this.fixVia(n)), docs: "dx12_tool_search {query}",
+      details: { manifest: this.manifestInfo(), hint: "エンジンに method を足した直後なら、エンジンを再ビルド・再起動してからもう一度撃つ(MCP サーバの再起動は不要)。tools/list に無い名前は dx12_call {name:'<名前>', args} で呼ぶ" },
+    }, name), name, (n) => this.isDirectlyCallable(n)), name, undefined, scope);
+  }
+
+  /** 直接呼べない名前を包む実行口。core 面の guarded は dx12_call では通らないので dx12_call_guarded。 */
+  fixVia(name: string): string {
+    return this.deps.surface === "core" && this.catalog.resolve(name)?.effectClass === "guarded" ? CORE_GUARDED_TOOL : "dx12_call";
+  }
+
+  /** その名前が MCP の tools/list に出ている(= ツールとして直接呼べる)か。出ていないものは dx12_call の name に渡す。 */
+  isDirectlyCallable(name: string): boolean {
+    const e = this.deps.registry.get(name);
+    return !!e && e.listed !== false;
   }
 
   // ── dx12_call ───────────────────────────────────────────────────────
@@ -324,7 +336,7 @@ export class ShellRuntime {
     await this.refresh();
     let doc = this.catalog.resolve(name);
     if (!doc) { await this.refresh(true); doc = this.catalog.resolve(name); }   // エンジンに増えた method を取り込む
-    if (!doc) { const b = this.unknownToolBody(name, args); recordError({ at: Date.now(), tool: name, code: b.code, message: b.message }); return errorResult(b); }
+    if (!doc) { const b = this.unknownToolBody(name, args, "call"); recordError({ at: Date.now(), tool: name, code: b.code, message: b.message }); return errorResult(b); }
     if (doc.kind === "shell") return errorResult({ code: "E_INVALID_PARAM", message: `${doc.id} は shell ツール。dx12_call 経由では呼べない`, fix: [{ tool: doc.id, args, why: "MCP から直接呼ぶ" }] });
 
     // 統合ツール(dx12_set_render_settings / dx12_capture / dx12_edit_terrain など): 旧ツールへ振り分けて同じ経路で実行する。
@@ -380,7 +392,7 @@ export class ShellRuntime {
       try {
         const pong = await this.deps.engine.call("ping", {}, { timeout: 2000, retry: false });
         sceneDirty = !!pong?.sceneDirty;
-        if (sceneDirty) warnings.push(`未保存の変更がある(sceneDirty:true)。${bare} は現在のシーンを閉じる。MCP 接続中は自動保存されるが、外部でシーン JSON を書き換えた直後なら先に dx12_save_scene で確定するか、意図した変更か確認すること`);
+        if (sceneDirty) warnings.push(`未保存の変更がある(sceneDirty:true)。${bare} は現在のシーンを閉じる。MCP の編集は自動保存されるが人の未保存の変更があると止まる(guide autosave)。外部でシーン JSON を書き換えた直後なら先に dx12_save_scene で確定するか、意図した変更か確認すること`);
       } catch { /* 警告が取れなくても続行 */ }
     }
 
@@ -410,6 +422,12 @@ export class ShellRuntime {
         if (idemKey && entry && !declaresKey) await idemCtx.run(newIdemCtx(idemKey), inner); else await inner();
       } catch (e) { thrown = e; }
     };
+    // fix に載せる args から、自動採番した冪等キーを外す(コピーされて別の呼び出しに使い回されないように)
+    const fixArgs = (): Record<string, unknown> => {
+      if (userKey || !idemKey || !("idempotency_key" in callArgs) || callArgs.idempotency_key !== idemKey) return callArgs;
+      const { idempotency_key: _k, ...rest } = callArgs;
+      return rest;
+    };
     await runOnce();
     let attempts = 0;
     let tookMs = Date.now() - t0;
@@ -418,7 +436,7 @@ export class ShellRuntime {
       let body: ErrorBody;
       const prebuilt = result ? (ERROR_BODY.get(result) as ErrorBody | undefined) : undefined;   // dx12_engine_* など、最初から構造化して返すツール
       if (prebuilt) body = { ...prebuilt };
-      else if (src) body = await structureError(src, { tool: ctxTool, args: callArgs, engine: this.deps.engine, suggestNames: () => this.catalog.names() });
+      else if (src) body = await structureError(src, { tool: ctxTool, args: fixArgs(), engine: this.deps.engine, suggestNames: () => this.catalog.names(), isDirect: (n) => this.isDirectlyCallable(n), routeVia: (n) => this.fixVia(n), noRepeatGuard: true });
       else {
         const msg = (result?.content ?? []).filter((c): c is { type: "text"; text: string } => c.type === "text").map((c) => c.text).join("\n");
         body = { code: "E_INVALID_PARAM", message: msg || `${doc.id} が失敗した`, retryable: false, fix: [{ tool: "dx12_tool_describe", args: { name: doc.id }, why: "引数と注意点を確認する" }] };
@@ -443,9 +461,15 @@ export class ShellRuntime {
           body.cause = "エンジンが古いか、この method を含まないビルド。名前の打ち間違いではない";
           body.retryable = false;
           body.didYouMean = undefined;
+          clearRepeatMarks(body); if (body.details) delete (body.details as any).didYouMeanVia;
           body.fix = [{ tool: "dx12_doctor", args: {}, why: "エンジンの版とマニフェストを確認する" }, { why: "エンジンを更新(または最新をビルド)して再起動する。MCP サーバ(Node)の再起動は要らない" }];
         }
       }
+      // 撃ち直しの fix が tools/list に無いツール(full 面の dx12_sequence など)を指すなら dx12_call の形にする(BUG-14: 直接呼んで「ツールが無い」に戻らせない)
+      if (body.fix) body.fix = routeFixViaCall(body.fix, (n) => this.isDirectlyCallable(n), (n) => this.fixVia(n));
+      if (body.code !== "E_UNKNOWN_TOOL") clearRepeatMarks(body);   // prebuilt に付いた印が TOO_OLD などへ漏れない
+      // 最終コードが E_UNKNOWN_TOOL のときだけ「同じ fix の繰り返し」を数える(E_ENGINE_TOO_OLD に書き換わる呼び出しは数えない)
+      if (body.code === "E_UNKNOWN_TOOL") { tidyUnknownToolSuggestions(body, ctxTool ?? doc.id, (n) => this.isDirectlyCallable(n)); guardRepeatedFix(body, ctxTool ?? doc.id, Date.now(), "call"); }
       const late = this.deps.engine.drainLateResults();
       const env = envelope(body);
       if (late.length) env.meta = { lateResults: late };
@@ -611,7 +635,7 @@ export class ShellRuntime {
         const e = await this.deps.engine.call("get_entity", ref, { timeout: 3000, retry: false });
         targets.push({ kind: "entity", ref, exists: true, entityId: e?.entityId ?? null, componentTypes: e?.componentTypes ?? null });
       } catch (err: any) {
-        const b = await structureError(err, { tool: doc.id, args, engine: this.deps.engine });
+        const b = await structureError(err, { tool: doc.id, args, engine: this.deps.engine, noRepeatGuard: true });   // dryRun の下見は「同じ fix の繰り返し」に数えない
         targets.push({ kind: "entity", ref, exists: false, didYouMean: b.didYouMean ?? [] });
         warnings.push(`対象のエンティティが見つからない(${JSON.stringify(ref)})。実行すると失敗する`);
       }

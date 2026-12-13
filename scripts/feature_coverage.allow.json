@@ -1,0 +1,1633 @@
+{
+ "_doc": "mcp_feature_coverage(DN2)の許可リスト(既存の欠け)。減らす方向にだけ動かす。新しい method / フィールドを足したら、ここへ足さず例・searchHints・説明を足す。項目数が baselineCount を超えると赤。scripts/feature_coverage.mjs を参照",
+ "baselineCount": 407,
+ "allow": [
+  {
+   "name": "add_particle_layer",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "apply_lighting_preset",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "asset_info",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "attach_lua_component",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "audio_state",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "benchmark",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "brain_state",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "build_game",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "cancel",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "cancel_build",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "create_entity",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "create_lua_component",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "create_prefab",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "create_shader",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "delete_asset",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "delete_entity",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "describe_anim_graph",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "describe_components",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "describe_lua_api",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "describe_mcp_manifest",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "describe_mcp_params",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "describe_shader_contract",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "diagnose",
+   "missing": [
+    "example",
+    "desc"
+   ]
+  },
+  {
+   "name": "duplicate_entity",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "editor_command_list",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "editor_command_run",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "editor_command_run_guarded",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "editor_modal",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "editor_notify",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "editor_select",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "eval_lua",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "find_entity",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "focus_camera",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "foliage_clear",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "foliage_paint",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "foliage_save",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "foliage_scatter",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "foliage_stats",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "get_anim_state",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "get_bounds",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "get_build_status",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "get_depth_prepass",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "get_editor_camera",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "get_entity",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "get_gi_mode",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "get_hierarchy",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "get_log",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "get_lua_component_state",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "get_mode",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "get_normal_filter",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "get_occlusion",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "get_physics_state",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "get_play_session",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "get_post_process",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "get_render_scale",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "get_scene_settings",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "get_script_errors",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "get_shading",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "get_shadow_pcss",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "get_ssao",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "get_ssgi",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "get_ssr",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "get_taa",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "get_wind",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "git_branches",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "git_checkout",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "git_commit",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "git_fetch",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "git_merge",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "git_merge_abort",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "git_pull",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "git_push",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "git_status",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "group_entities",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "guard_token",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "hw_calibrate",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "hw_config_get",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "hw_config_set",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "hw_connect",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "hw_disconnect",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "hw_flash",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "hw_flash_status",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "hw_list_ports",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "hw_monitor",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "hw_read",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "hw_setup",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "hw_simulate",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "hw_status",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "hw_write",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "hw_write_dangerous",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "imgui_find",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "imgui_key",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "imgui_pointer",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "imgui_screenshot",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "imgui_virtual_input",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "import_asset",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "instance_group",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "journal_list",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "journal_restore",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "key_down",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "key_press",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "key_up",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "list_assets",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "list_entities",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "list_lights",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "list_particle_layers",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "list_scenes",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "list_shader_templates",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "look_at",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "material_graph_apply",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "material_graph_compile",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "material_graph_edit",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "material_graph_get",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "material_graph_graphize",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "material_graph_nodes",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "material_graph_panel",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "material_graph_set_param",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "material_graph_status",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "material_graph_validate",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "mesh_material_list",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "mesh_material_remap",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "migrate_gi",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "mouse_move",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "move_asset",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "navmesh_build",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "navmesh_clear",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "navmesh_debug",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "navmesh_info",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "navmesh_path",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "navmesh_raycast",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "navmesh_sample",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "navmesh_settings",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "net_launch_test_client",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "net_setup",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "net_status",
+   "missing": [
+    "example",
+    "hints",
+    "desc"
+   ]
+  },
+  {
+   "name": "open_project",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "open_scene",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "overlap_box",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "overlap_sphere",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "perceive",
+   "missing": [
+    "example",
+    "hints",
+    "desc"
+   ]
+  },
+  {
+   "name": "pick",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "ping",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "play",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "play_anim",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "project_world_to_screen",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "query_entities",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "raycast",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "raycast_precise",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "read_lua_component",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "read_shader",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "read_texture",
+   "missing": [
+    "example",
+    "hints",
+    "desc"
+   ]
+  },
+  {
+   "name": "redo",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "reflection_capture",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "reflection_probe_stats",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "reload_assets",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "reload_scripts",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "remove_component",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "remove_particle_layer",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "rename_entity",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "render_debug",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "render_reference",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "render_reference_cancel",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "render_reference_status",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "save_scene",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "scene_backups",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "screenshot_game_view",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "sculpt_brush",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "sculpt_create",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "sculpt_make_editable",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "select_entity",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "sequence_apply_op",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "sequence_autoplay",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "sequence_eval",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "sequence_get",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "sequence_list",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "sequence_load",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "sequence_play",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "sequence_save",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "sequence_scrub",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "sequence_stop",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "set_anim_param",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "set_color",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "set_component",
+   "missing": [
+    "desc"
+   ]
+  },
+  {
+   "name": "set_contact_shadow",
+   "missing": [
+    "desc"
+   ]
+  },
+  {
+   "name": "set_depth_prepass",
+   "missing": [
+    "example",
+    "hints",
+    "desc"
+   ]
+  },
+  {
+   "name": "set_editor_camera",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "set_gi_mode",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "set_lua_property",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "set_mesh_shader",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "set_mesh_shader_params",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "set_normal_filter",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "set_occlusion",
+   "missing": [
+    "example",
+    "hints",
+    "desc"
+   ]
+  },
+  {
+   "name": "set_parent",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "set_pbr",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "set_post_process",
+   "missing": [
+    "example",
+    "desc"
+   ]
+  },
+  {
+   "name": "set_render_scale",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "set_scene_settings",
+   "missing": [
+    "example",
+    "hints",
+    "desc"
+   ]
+  },
+  {
+   "name": "set_shading",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "set_shadow_pcss",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "set_sprite_shader",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "set_ssao",
+   "missing": [
+    "example",
+    "desc"
+   ]
+  },
+  {
+   "name": "set_ssgi",
+   "missing": [
+    "example",
+    "hints",
+    "desc"
+   ]
+  },
+  {
+   "name": "set_ssr",
+   "missing": [
+    "example",
+    "hints",
+    "desc"
+   ]
+  },
+  {
+   "name": "set_sun",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "set_taa",
+   "missing": [
+    "example",
+    "hints",
+    "desc"
+   ]
+  },
+  {
+   "name": "set_texture",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "set_transform",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "set_view_size",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "set_virtual_geometry",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "set_volumetric_fog",
+   "missing": [
+    "desc"
+   ]
+  },
+  {
+   "name": "set_wind",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "snap_to_ground",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "spawn_model",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "spawn_prefab",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "step_frames",
+   "missing": [
+    "example",
+    "desc"
+   ]
+  },
+  {
+   "name": "stop",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "terrain_autopaint",
+   "missing": [
+    "example",
+    "hints",
+    "desc"
+   ]
+  },
+  {
+   "name": "terrain_create",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "terrain_erode",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "terrain_generate",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "terrain_paint",
+   "missing": [
+    "example",
+    "hints",
+    "desc"
+   ]
+  },
+  {
+   "name": "terrain_sample",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "terrain_sculpt",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "terrain_set_layers",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "terrain_splat_info",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "transaction_begin",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "transaction_commit",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "transaction_rollback",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "transaction_status",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "ui_click",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "ui_screenshot",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "ui_tree",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "undo",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "validate_layout",
+   "missing": [
+    "example"
+   ]
+  },
+  {
+   "name": "validate_scene",
+   "missing": [
+    "example",
+    "hints"
+   ]
+  },
+  {
+   "name": "vg_cook",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "vg_stats",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "water_apply_preset",
+   "missing": [
+    "hints"
+   ]
+  },
+  {
+   "name": "post.leBlurredLumBlend",
+   "missing": [
+    "mcp"
+   ]
+  },
+  {
+   "name": "post.leDetailStrength",
+   "missing": [
+    "mcp"
+   ]
+  },
+  {
+   "name": "post.leHighlightContrast",
+   "missing": [
+    "mcp"
+   ]
+  },
+  {
+   "name": "post.leMiddleGreyBias",
+   "missing": [
+    "mcp"
+   ]
+  },
+  {
+   "name": "post.leShadowContrast",
+   "missing": [
+    "mcp"
+   ]
+  },
+  {
+   "name": "post.localExposureOn",
+   "missing": [
+    "mcp"
+   ]
+  }
+ ]
+}

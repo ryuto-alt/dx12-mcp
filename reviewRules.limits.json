@@ -1,0 +1,95 @@
+{
+  "_doc": "dx12_shot_review の閾値と測り方の数値（DN1）。TS（shotMetrics.ts / reviewRules.ts / shotReview.ts）には数値を書かない。ここが出どころ。",
+  "_lock": "RQ-M11: このファイルは DN1 のマージの時点でメインのレビューつきで固定する。以後の変更はメインの承認と、下の history への追記（日付・変えた閾値・理由）を必須にする。SC-2 の受け入れ（blocking 0 件）は固定した時点の SHA で判定する。",
+  "history": [
+    { "date": "2026-11-30", "changed": "初版（全項目）", "reason": "DN1 の初期値。ΔEV は中間灰 0.18 に対する対数平均輝度、色は CIELAB。メインの固定レビュー待ち。" }
+  ],
+  "version": 1,
+  "measure": {
+    "midGray": 0.18,
+    "clipLevel8bit": 250,
+    "crushLinearLuma": 0.002,
+    "histogramBins": 16,
+    "histogramMinEv": -10,
+    "histogramMaxEv": 0,
+    "logLumaFloor": 0.0001,
+    "midtoneLabMin": 10,
+    "midtoneLabMax": 90,
+    "contrastTile": 8,
+    "chromaP95Quantile": 0.95,
+    "chromaHistogramMax": 200,
+    "chromaHistogramBins": 800,
+    "temporalDownscale": 4,
+    "digits": 4,
+    "compareThreshold": 8
+  },
+  "capture": {
+    "settleFrames": 8,
+    "temporalFrames": 4,
+    "temporalMaxEdge": 640,
+    "minTemporalFrames": 3,
+    "fovDegFallback": 50,
+    "viewsDefault": 4,
+    "turntableViews": 8,
+    "turntableYawStepDeg": 45,
+    "heroYawDeg": 35,
+    "heroFillVerticalFraction": 0.4,
+    "heroMinEyeHeight": 1.6,
+    "heroEyeHeightRadiusFactor": 0.25,
+    "overviewPitchDeg": 60,
+    "overviewDistanceFactor": 1.6,
+    "detailViews": 3,
+    "detailEmptyMax": 0.95,
+    "encodeTimeoutMs": 30000,
+    "detailDistanceFactor": 0.5,
+    "detailOffsetRadiusFactor": 0.5,
+    "occlusionYawStepDeg": 15,
+    "occlusionMaxTries": 4,
+    "occlusionRayMargin": 0.05,
+    "sceneBoundsMaxRoots": 64,
+    "minRadius": 0.25,
+    "vfxMinRadius": 1.0,
+    "mini": { "maxEdge": 768, "views": 1, "temporalFrames": 0 }
+  },
+  "sheet": {
+    "patch": 28,
+    "standard": { "width": 1568, "height": 868 },
+    "high": { "width": 2576, "height": 1456 },
+    "jpegQuality": 85,
+    "maxColumns": 4,
+    "gap": 4,
+    "payloadBudgetBytes": 450000,
+    "standardImageTokens": 1800
+  },
+  "fixes": {
+    "exposureStepEv": 0.5,
+    "maxCorrectionEv": 3,
+    "saturationScale": 0.85,
+    "ssgiFeedback": 0.92,
+    "fillPreset": "studio"
+  },
+  "autoFix": {
+    "allowedTools": ["dx12_set_post_process", "dx12_set_taa"]
+  },
+  "rules": [
+    { "code": "OVEREXPOSED", "metric": "exposure.deltaEv", "above": { "major": 1.0, "blocking": 1.75 } },
+    { "code": "UNDEREXPOSED", "metric": "exposure.deltaEv", "below": { "major": -1.5, "blocking": -3.0 } },
+    { "code": "CLIPPED_HIGHLIGHTS", "metric": "exposure.clipRate", "above": { "minor": 0.02, "major": 0.06, "blocking": 0.2 } },
+    { "code": "CRUSHED_SHADOWS", "metric": "exposure.crushRate", "above": { "minor": 0.15, "major": 0.35, "blocking": 0.7 } },
+    { "code": "COLOR_CAST", "metric": "color.castMagnitude", "above": { "minor": 6, "major": 12, "blocking": 30 } },
+    { "code": "OVERSATURATED", "metric": "color.chromaP95", "above": { "minor": 70, "major": 90, "blocking": 120 } },
+    {
+      "code": "FLAT_LIGHTING",
+      "severity": "minor",
+      "all": [
+        { "metric": "contrast.localMedian", "below": 0.012 },
+        { "metric": "target.litFacing", "below": 0.45 }
+      ]
+    },
+    { "code": "TEMPORAL_SHIMMER", "metric": "temporal.shimmerRatio", "above": { "blocking": { "from": "bench/vfx_shimmer.limits.json", "key": "shimmerRatioMax" } } },
+    { "code": "TEMPORAL_SHIMMER", "metric": "temporal.lumaStdMean", "above": { "major": 2.5, "blocking": 6 } },
+    { "code": "TARGET_OFFSCREEN", "metric": "target.fullyInView", "is": false, "severity": "major" },
+    { "code": "TARGET_TOO_SMALL", "metric": "target.extentMax", "below": { "major": 0.1 } },
+    { "code": "VFX_LOW_COVERAGE", "metric": "vfx.coverageMaxPct", "atMost": { "major": { "from": "bench/vfx_shimmer.limits.json", "key": "minCoveragePct" } } }
+  ]
+}

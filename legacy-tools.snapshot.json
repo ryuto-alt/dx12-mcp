@@ -1,13 +1,13 @@
 {
  "_doc": "旧 220 ツールの tools/list を固定したスナップショット(scripts/gen_legacy_snapshot.mjs で生成/--check で検査)。sha256 は M0 時点の tools/list の 1 ツール分の JSON.stringify(legacy モードと完全一致)。semSha256 は outputSchema と M3 が足した destructiveHint を外した『意味的な同一性』のハッシュ(full / core 面の旧ツールはこちらで比較)。outputSchemaBytes は M3 で削った outputSchema の JSON バイト数。",
  "count": 220,
- "totalBytes": 423788,
+ "totalBytes": 438850,
  "outputSchemaBytesTotal": 61509,
  "tools": [
   {
    "name": "dx12_ping",
-   "sha256": "853fcc6fd286a135375139daf5551c198cc1d1480fa568e29c6e8bce37afa68c",
-   "semSha256": "fd2cf1f9b9862f0519fbb47cdfa49abad69ffa2e6b195382a1a7455380caf69c",
+   "sha256": "dbcb284449d3d5bc4a734043acd27a67578170f448993bd084d3854c554d4d18",
+   "semSha256": "bd74d3a585f5774bab9f166184520bebae586dcbf04dcd1112de4367cff96322",
    "outputSchemaBytes": 303,
    "argKeys": [],
    "annotations": {
@@ -445,8 +445,8 @@
   },
   {
    "name": "dx12_set_pbr",
-   "sha256": "f8c3090bee92bb779d9e4c4563d8798ca1129bdcbc496f6d6832d1998629f1bd",
-   "semSha256": "6a841db60280d0fe8f9737aed69c89aa182ea2dab0b988b0d73b9265ca3e1528",
+   "sha256": "473409172a4da43af0a2cb1d9a931245345866e95b85024a3a919ce7da492968",
+   "semSha256": "262ba2c712daef9f00c3a5aba3d43a116720af64e1b3f4281e4e297abff348e2",
    "outputSchemaBytes": 303,
    "argKeys": [
     "entity",
@@ -460,7 +460,17 @@
     "opacity",
     "emissiveIntensity",
     "emissiveColor",
-    "aoStrength"
+    "aoStrength",
+    "clearCoat",
+    "clearCoatRoughness",
+    "anisotropy",
+    "anisotropyRotation",
+    "anisotropyRotationDeg",
+    "sheenColor",
+    "sheenRoughness",
+    "specularFactor",
+    "specularColor",
+    "ior"
    ],
    "annotations": {
     "title": "PBR マテリアル設定",
@@ -729,8 +739,8 @@
   },
   {
    "name": "dx12_create_entity",
-   "sha256": "e39c2a2cb27590852bffe40640eaf5d63a5db5e6445406ae0a1db93fd8eacaa7",
-   "semSha256": "970906e6640f8967a2ced9ee3904a8dadf9ddcdaf39636ef66097a94c0f8ad1a",
+   "sha256": "85e8c722df6eba35b1eec8d9683eecd80f0214c56ead7b3e4c4e3582b37b6b15",
+   "semSha256": "62c300d0cba4533dd1001ef509924a9e2ff8914ae1fa07231d6523728e2ca64e",
    "outputSchemaBytes": 303,
    "argKeys": [
     "type",
@@ -890,11 +900,12 @@
   },
   {
    "name": "dx12_new_scene",
-   "sha256": "d48a6e1fc806479b97d429fd057c585c2d0f4feb4a0890e2c516b86d0bcd8bca",
-   "semSha256": "913e0db8345de1abe288dd87cb7933feb3fb338bbe6976473e4bba9974c801c8",
+   "sha256": "ec76dd9967c76b939e12f74e549c7b57bbf37cff75cf256cf3a58f8bd2a2ac18",
+   "semSha256": "09def28de92f03163055eddc1a732b15e3ed861ef6033b0d84d3109f36c67cbf",
    "outputSchemaBytes": 303,
    "argKeys": [
-    "savePath"
+    "savePath",
+    "profile"
    ],
    "annotations": {
     "title": "新規シーン",
@@ -1062,11 +1073,12 @@
   },
   {
    "name": "dx12_imgui_screenshot",
-   "sha256": "aafb4c6621134243de1e1af3135631937fcae599bd0f61097ac3fbada2506042",
-   "semSha256": "aafb4c6621134243de1e1af3135631937fcae599bd0f61097ac3fbada2506042",
+   "sha256": "650447bf1b06c33795116b4bae777cd8f0eb666681883195ceab4aee748fa953",
+   "semSha256": "650447bf1b06c33795116b4bae777cd8f0eb666681883195ceab4aee748fa953",
    "outputSchemaBytes": 0,
    "argKeys": [
-    "path"
+    "path",
+    "hideCursor"
    ],
    "annotations": {
     "title": "ImGui込みスクリーンショット",
@@ -1076,14 +1088,15 @@
   },
   {
    "name": "dx12_step_frames",
-   "sha256": "c6da58726b9c0a78b90412ce461c41ae1a3a03ed1fe8e5bba7481dafe38ca73f",
-   "semSha256": "d5d9c9ad81c028140f38a5cf68d1daa20f348859851c70872c8d8a0091483c55",
+   "sha256": "416f02d93d6d78ecb29c748e974c577fddf88e918acac97492d5d051fc86d672",
+   "semSha256": "539afe39e0b816e34eb509a4b7b871ab6024b8f66aff0297431905d8f116b1eb",
    "outputSchemaBytes": 303,
    "argKeys": [
     "frames",
     "deterministic",
     "dt",
-    "hold"
+    "hold",
+    "reset_particles"
    ],
    "annotations": {
     "title": "Nフレーム進める",
@@ -1092,8 +1105,8 @@
   },
   {
    "name": "dx12_perf_stats",
-   "sha256": "0483cb45e8b86eca8933ba8ac328c68d1ee178c5d7509d4e194f16349273cb7e",
-   "semSha256": "f0f1656831a040fa8e130d5a987ac9a071f129cb62ccbd5c7930fde77b59bbce",
+   "sha256": "dfbcfa3cdb99ae3e07c5b3b14c80efd4c9e95138e34f9caf148a4adb3fa7e3b1",
+   "semSha256": "e9bbe67e9b4a7474e15f2d5572764fc24bccff1d12c53cd7ae880d104f1acf53",
    "outputSchemaBytes": 303,
    "argKeys": [
     "window"
@@ -1252,8 +1265,8 @@
   },
   {
    "name": "dx12_set_post_process",
-   "sha256": "2ffac83edd179e86a09b979068bf7dadd29c07c59d1b07438a905698fe082f83",
-   "semSha256": "d65c357076ebdc6dda5a999ac793d77047d8374bc72a13084bc63fe87fdae9aa",
+   "sha256": "d1ebe078496d830282132b5debb9665617b107d5c44e09eb65c6ffdba4183081",
+   "semSha256": "f2f81df431646c52263fd3ed11f6c758c76a7b1aa86721825d9672dc5b0c3a8a",
    "outputSchemaBytes": 303,
    "argKeys": [
     "enabled",
@@ -1303,6 +1316,12 @@
     "aeEvComp",
     "aeLogMin",
     "aeLogMax",
+    "localExposureOn",
+    "leHighlightContrast",
+    "leShadowContrast",
+    "leDetailStrength",
+    "leBlurredLumBlend",
+    "leMiddleGreyBias",
     "lutOn",
     "lutPath",
     "lutAmount",
@@ -1391,8 +1410,8 @@
   },
   {
    "name": "dx12_get_ssao",
-   "sha256": "15b0a94e57be5cd7ea0b8309fb8671dc192b4599302830d8b0b85fc1e209f424",
-   "semSha256": "71be75cc336a0e9687ca169f60526b9ed446e5018377b8a5a3875508888d2569",
+   "sha256": "8d25cc2722dc18f95209a3248b890d5a770889800e3babcfb224fe302e4facb5",
+   "semSha256": "f75a6a94cdcbd0bbe5f50117cefb443493e134cf71a6973815f2e03d0fa0d7fe",
    "outputSchemaBytes": 303,
    "argKeys": [],
    "annotations": {
@@ -1403,8 +1422,8 @@
   },
   {
    "name": "dx12_set_ssao",
-   "sha256": "9d7fb12486c100727086cb57c92d241749833856b6dd579e81f16fe4990bff99",
-   "semSha256": "789076b059232d7b8df8f7c16951cbf81e5ffbb068a7423fc93cf2b59a8ee524",
+   "sha256": "3e6fd2ff54614a32a5d2d6544db28c1f88f1fed83f63324c2dbe64178a2fb4cd",
+   "semSha256": "630f99cfb2604eb74616e86b91da7f2c822e2cf1fe26fcd22bff1b2f87145cb4",
    "outputSchemaBytes": 303,
    "argKeys": [
     "enabled",
@@ -1413,7 +1432,8 @@
     "intensity",
     "power",
     "sampleCount",
-    "blur"
+    "blur",
+    "multiBounce"
    ],
    "annotations": {
     "title": "SSAO設定変更",
@@ -1598,8 +1618,8 @@
   },
   {
    "name": "dx12_set_contact_shadow",
-   "sha256": "42566f4d6f21b891d21cd6fde40a25f4bf32ff591206870c89e1aeaefb568346",
-   "semSha256": "a4c2527d499ed1acf16f34a276e22293aba97ad9d9664b19017b04583f87ddc6",
+   "sha256": "be3f0ba875d552e96892ec31a9b149288bf43fe03a0f2f141303b3b10db8dcd1",
+   "semSha256": "7adf8381aa3d5f8c58f8e879d77d1fc0a6f63de923cf538a7b80ae8a1e71cedc",
    "outputSchemaBytes": 303,
    "argKeys": [
     "enabled",
@@ -1609,7 +1629,15 @@
     "intensity",
     "steps",
     "maxDistance",
-    "fadeDistance"
+    "fadeDistance",
+    "localLights",
+    "localRayLength",
+    "mode",
+    "ssSamples",
+    "surfaceThickness",
+    "bilinearThreshold",
+    "shadowContrast",
+    "ignoreEdgePixels"
    ],
    "annotations": {
     "title": "コンタクトシャドウ設定変更",
@@ -1660,15 +1688,23 @@
   },
   {
    "name": "dx12_set_shadow_pcss",
-   "sha256": "8e920eaa513f4af7b34aa8cc93c0e95df1e17efe40a1d6b4337e64cf9cc82f50",
-   "semSha256": "eac0eaca7950c852b99340a8eabd68c2e15580e0dc49fa2bda129ce7f372f57c",
+   "sha256": "dba62867c2cefdfb783c05f95867fb376040676f91cb76944d0ddc7d820da8ea",
+   "semSha256": "6f0dda459c40f9af5d939107d8ce91641a4d5bf0f805d59c4d99e611e297f4c0",
    "outputSchemaBytes": 303,
    "argKeys": [
     "enabled",
     "lightTanAngle",
     "maxPenumbraTexels",
     "blockerSearchTexels",
-    "temporalDither"
+    "temporalDither",
+    "epicDynamicCsm",
+    "pancaking",
+    "gatherPcss",
+    "cascadeDitherBlend",
+    "receiverNormalOffsetBase",
+    "receiverNormalOffsetSlope",
+    "casterBiasScaleV2",
+    "gatherFilterTaps"
    ],
    "annotations": {
     "title": "PCSSソフトシャドウ設定変更",
@@ -1690,8 +1726,8 @@
   },
   {
    "name": "dx12_set_dxr",
-   "sha256": "958ee11b814314b830f8010b6b25e4a40f1bea2a08cffbe248e076cb8785dfb1",
-   "semSha256": "ef4ddb1a4fa63b5a98c6b3cfdb39d6951b45b206fad6f582864cffc1c0d7c602",
+   "sha256": "2b6b965a442de626969ee0f394df6e2120b7aaae579274a97e0a1dcd2c1285d9",
+   "semSha256": "bc00b10674718d8af8be1f63bec77806df8b9356aba09aab82f7ccfc8a7f20bc",
    "outputSchemaBytes": 303,
    "argKeys": [
     "shadowEnabled",
@@ -1700,6 +1736,7 @@
     "shadowMaxDistance",
     "shadowIntensity",
     "shadowDenoise",
+    "shadowDenoiseV2",
     "aoEnabled",
     "aoRadius",
     "aoRayCount",
@@ -1785,8 +1822,8 @@
   },
   {
    "name": "dx12_set_volumetric_fog",
-   "sha256": "73159c3415fbd4cfa4cc75f91caf6a57629ab5e5c03a3aea00fc9aeb9c1ab1ba",
-   "semSha256": "0508ad03e599fe67621198f79f1fe57b8c1b9707016cd836bcffd9aa11d5a3a9",
+   "sha256": "ac9d0517fafa2dbde77e64eec29f9a946ccdf75bcb8b5f1f58f3217f932fdf1c",
+   "semSha256": "ff895f340234549b327514abc4154fdebeb6cf34e2ac067ee59c2f430a7643c1",
    "outputSchemaBytes": 303,
    "argKeys": [
     "enabled",
@@ -1803,7 +1840,16 @@
     "temporal",
     "temporalBlend",
     "extendBeyondRange",
-    "debugMode"
+    "debugMode",
+    "version",
+    "sliceCount",
+    "ambientMode",
+    "cloudShadow",
+    "varianceClip",
+    "stbnJitter",
+    "godRaysAuto",
+    "composeOrderV2",
+    "dropletDiameterUm"
    ],
    "annotations": {
     "title": "ボリュメトリックフォグ設定変更",
@@ -2523,14 +2569,21 @@
   },
   {
    "name": "dx12_screenshot",
-   "sha256": "a711b9f9bf52ead7f9826c406552d2398dbe7fa95ccb8f8a5a317e6f3d4d26d4",
-   "semSha256": "a711b9f9bf52ead7f9826c406552d2398dbe7fa95ccb8f8a5a317e6f3d4d26d4",
+   "sha256": "f65acb6d4d347a84212182c9a3b83b3d8fcfe26288c9f1b62f29c19d8f7a120b",
+   "semSha256": "f65acb6d4d347a84212182c9a3b83b3d8fcfe26288c9f1b62f29c19d8f7a120b",
    "outputSchemaBytes": 0,
    "argKeys": [
     "path",
     "deterministic",
     "settleFrames",
-    "gizmos"
+    "gizmos",
+    "waitIblRebake",
+    "format",
+    "formats",
+    "source",
+    "quality",
+    "maxEdge",
+    "crop"
    ],
    "annotations": {
     "title": "スクリーンショット(ポスト前)",
@@ -2540,18 +2593,22 @@
   },
   {
    "name": "dx12_screenshot_final",
-   "sha256": "8c27a2e0511bebc3f7355135e6472e06a568e2870a2a835a0526a01d8b74ab0e",
-   "semSha256": "8c27a2e0511bebc3f7355135e6472e06a568e2870a2a835a0526a01d8b74ab0e",
+   "sha256": "01951c4cf66e3c102973b2e7394316c8009ab9196f72ddec6d479b094389acaa",
+   "semSha256": "01951c4cf66e3c102973b2e7394316c8009ab9196f72ddec6d479b094389acaa",
    "outputSchemaBytes": 0,
    "argKeys": [
     "path",
     "deterministic",
     "settleFrames",
     "gizmos",
+    "waitIblRebake",
     "format",
     "formats",
     "width",
-    "height"
+    "height",
+    "quality",
+    "maxEdge",
+    "crop"
    ],
    "annotations": {
     "title": "最終画スクリーンショット(ポスト後)",
@@ -3060,8 +3117,8 @@
   },
   {
    "name": "dx12_vfx_apply",
-   "sha256": "2db37cef1a0260192eb481af8b682fd24c9a117f2c2bacec0450342b5942a01d",
-   "semSha256": "47317ddf7d14783d37d0b3b94cfc1f5f1d943fe8c0b46b4f11d5d9998e01dc07",
+   "sha256": "cb9c92461b884dfd04a5546afb4d2e6495c1c702d3f9d673238f0dd27aff9784",
+   "semSha256": "23ae5ce90aebac4046f6b17b967755a38ee20886b68d932bd0b29c0cd48b072d",
    "outputSchemaBytes": 303,
    "argKeys": [
     "preset",
@@ -3079,7 +3136,8 @@
     "life",
     "light",
     "replaceLayers",
-    "dryRun"
+    "dryRun",
+    "review"
    ],
    "annotations": {
     "title": "VFX レシピを置く / 貼る",
@@ -3147,11 +3205,12 @@
   },
   {
    "name": "dx12_apply_lighting_preset",
-   "sha256": "c734600d2cdd2c038b6da00ccd3a33bf5b0923197d20b786269429cb714be795",
-   "semSha256": "d66a9983fa4cd2dbf0efed7e7717d9d1ef9528545c9d58e745d5d6a598311a14",
+   "sha256": "0ffad6e312a0ba454620b900ba113cc25f07d92a355e1c99013bf21f78ac9b8d",
+   "semSha256": "3c2abb663736fe36d658deb1e64d1b80039852da76c9210a13831489b21ebf8c",
    "outputSchemaBytes": 303,
    "argKeys": [
-    "preset"
+    "preset",
+    "review"
    ],
    "annotations": {
     "title": "ライティング・プリセット適用",
@@ -3442,8 +3501,8 @@
   },
   {
    "name": "dx12_diagnose",
-   "sha256": "8efec6932619a98351b5b0b9ce43627f218043e7cb63aad228cd55b1694f8572",
-   "semSha256": "330778c471bdadb5c87bead6bf2fc0b79f2dbe56ee709c42d670bde16116a451",
+   "sha256": "3200479b78e98df5c54e7e03771cae3e5daa1b1ad46639bccd07b6b6f459b07e",
+   "semSha256": "2d0d37b4e2b5626a6299f0ffb6c06d335142fa59c03560227f59dab7a39bab24",
    "outputSchemaBytes": 303,
    "argKeys": [
     "only",
@@ -3533,8 +3592,8 @@
   },
   {
    "name": "dx12_git_status",
-   "sha256": "c82b22a4e5640b851fc9cb562f50d0ef3b7b066f055b0d9c50dc525fed585ca9",
-   "semSha256": "8be47b64f51b170053309e80e76c07cf347808c0eb401cac2e9a67d876158067",
+   "sha256": "d7ed25280a692e14825b9cb8a171cb1c74740f4b84500a0c0a90fd83d9aa6db3",
+   "semSha256": "0c96e486bbd0a719e1eff2cb7ef380c90933519301e90a9de4bcdb1d19442d9c",
    "outputSchemaBytes": 303,
    "argKeys": [],
    "annotations": {
@@ -3556,51 +3615,15 @@
    }
   },
   {
-   "name": "dx12_git_checkout",
-   "sha256": "38e034e43c128db4e77164d5174b91f71d50d210e520e46e83b0ed882f541a1a",
-   "semSha256": "808a07fd54de1760192fd02db25adbb83125e1ff7b8bf159a87df10b1beca759",
-   "outputSchemaBytes": 303,
-   "argKeys": [
-    "name",
-    "create"
-   ],
-   "annotations": {
-    "title": "ブランチ切替/作成",
-    "openWorldHint": false
-   }
-  },
-  {
-   "name": "dx12_git_merge",
-   "sha256": "85678cc71fdbf53f5459b4f170d6fb2fc77bba5a4da252dbeb63a47f76d1e642",
-   "semSha256": "7115a76b5ad11b3b29cced890e0987ede527499025870728fa61562d705e7d09",
-   "outputSchemaBytes": 303,
-   "argKeys": [
-    "name",
-    "noFastForward"
-   ],
-   "annotations": {
-    "title": "ブランチをマージ",
-    "openWorldHint": false
-   }
-  },
-  {
-   "name": "dx12_git_merge_abort",
-   "sha256": "9916532db818ac1d74ed8836ec748b2e364802972e5ac31d5149fcd9e440d71d",
-   "semSha256": "d3eca818c9c14b6f7313e1b12ab27de78f2e18ebccde1c06a6e5756fd58fb72f",
-   "outputSchemaBytes": 303,
-   "argKeys": [],
-   "annotations": {
-    "title": "マージを中止",
-    "openWorldHint": false
-   }
-  },
-  {
    "name": "dx12_git_commit",
-   "sha256": "32244767a2f6508d41632a918634c4e96e05eaf8a37fbd0578a06af36693daa1",
-   "semSha256": "4538072b963214fffad4838305e5c77c6c533b453b1482fd91b84e95b7332cba",
+   "sha256": "2a3179fa100a1a2c7b227ad8606f52bffb4fc83c1b9bb7ec8561261e36e16466",
+   "semSha256": "40ed29d7fab190ccb67223d8cbbcf3c26dc78cf7f866174f2389c88674611c5b",
    "outputSchemaBytes": 303,
    "argKeys": [
-    "message"
+    "message",
+    "stagedOnly",
+    "dryRun",
+    "background"
    ],
    "annotations": {
     "title": "コミット",
@@ -3608,37 +3631,91 @@
    }
   },
   {
-   "name": "dx12_git_push",
-   "sha256": "422b13d8beb78c588c6419196c86c4ca2a83c8a39e02af9756a7b6e71b19aa32",
-   "semSha256": "516c9807977b8f721aa827c67b3889b2e7f1bdfdc6fabbd34a48b124cf0a349b",
+   "name": "dx12_git_checkout",
+   "sha256": "eed23cc29388f6a86f9cccf379494a696c7a9e5f94feeac89be7063035a03cbc",
+   "semSha256": "548591cb58412d3947f3dbe3aa2f4346ed833bd93a47f72d4ce90e71a5e4fff9",
+   "outputSchemaBytes": 303,
+   "argKeys": [
+    "name",
+    "create",
+    "dryRun",
+    "background"
+   ],
+   "annotations": {
+    "title": "ブランチ切替/作成",
+    "openWorldHint": false,
+    "destructiveHint": true
+   }
+  },
+  {
+   "name": "dx12_git_merge",
+   "sha256": "94f9145f5450041fcec06d051f1f8a5283267113e3acd41bc0bea5a5e661d731",
+   "semSha256": "3af23d288923d93f08933cabd77f73adeda6ab6996707da469779ff90a63d65a",
+   "outputSchemaBytes": 303,
+   "argKeys": [
+    "name",
+    "noFastForward",
+    "dryRun",
+    "background"
+   ],
+   "annotations": {
+    "title": "ブランチをマージ",
+    "openWorldHint": false,
+    "destructiveHint": true
+   }
+  },
+  {
+   "name": "dx12_git_merge_abort",
+   "sha256": "15591876f4ec18f0f3e042b135a6582ebd10192919f554efcd3ff11ac43212e3",
+   "semSha256": "db0d028e4fc545180d73df13535073679f2e004d737612e8f604bf61cba3b3c9",
    "outputSchemaBytes": 303,
    "argKeys": [],
    "annotations": {
+    "title": "マージを中止",
+    "openWorldHint": false,
+    "destructiveHint": true
+   }
+  },
+  {
+   "name": "dx12_git_push",
+   "sha256": "74d1f930b78be5b592b69fb1f3cbdb31e0c5e8ee789d0d50546968adf3f47d37",
+   "semSha256": "a3626106c67aa5c8b99a594ab601c10b3699af68b8c9594b6612860098f9255e",
+   "outputSchemaBytes": 303,
+   "argKeys": [
+    "background"
+   ],
+   "annotations": {
     "title": "プッシュ",
-    "openWorldHint": false
+    "openWorldHint": false,
+    "destructiveHint": true
    }
   },
   {
    "name": "dx12_git_pull",
-   "sha256": "313aa72795b32d85d8db458fb66601391bc0e95ca99e83bbe2cbb2943871c3b4",
-   "semSha256": "14bf9a99dd8db45c26433287f8afb08970f624e610f790730c9c6a0e175b0588",
+   "sha256": "e35d5850df8500c59388c05c6d01343bd64751b6bfeedf8e1ff7005d22c6d848",
+   "semSha256": "6d2c1e5d3c824fd0c959071756b4485bac17689383f0b2f69e4dfdb38c5736b4",
    "outputSchemaBytes": 303,
-   "argKeys": [],
+   "argKeys": [
+    "dryRun",
+    "background"
+   ],
    "annotations": {
     "title": "プル",
-    "openWorldHint": false
+    "openWorldHint": false,
+    "destructiveHint": true
    }
   },
   {
    "name": "dx12_git_fetch",
-   "sha256": "42fadc3c9295e057d45b12e640381f44c3c4406074facb4988e6e47780997654",
-   "semSha256": "13cf2e767e54522099e0f6d3488b85d54e738855554a740ce08b7cdaad34cd6e",
+   "sha256": "1a4aa8404f81d01c2da67d15ecc5c865428c2ce41e5d67df989889fc3b909f0a",
+   "semSha256": "80173684af4f7cd1b572b669b287b9826b521bc01a3f9358f273e096d8b05d8a",
    "outputSchemaBytes": 303,
-   "argKeys": [],
+   "argKeys": [
+    "background"
+   ],
    "annotations": {
     "title": "フェッチ",
-    "openWorldHint": false,
-    "readOnlyHint": true
+    "openWorldHint": false
    }
   },
   {

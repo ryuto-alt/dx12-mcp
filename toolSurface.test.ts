@@ -16,6 +16,7 @@ import {
 } from "./coreSpec.ts";
 import { DIALECT_PATTERN } from "./errors.ts";
 import { INSTRUCTIONS, INSTRUCTIONS_CORE } from "./instructions.ts";
+import { compactTool } from "./listCompact.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 let failed = 0;
@@ -31,13 +32,14 @@ const snap = JSON.parse(fs.readFileSync(path.join(here, "legacy-tools.snapshot.j
 const SNAP_BY_NAME = new Map<string, any>(snap.tools.map((t: any) => [t.name, t]));
 const LEGACY_NAMES: string[] = snap.tools.map((t: any) => t.name);
 const M0_BYTES: number = snap.totalBytes;
-const CORE_MAX_BYTES = 120 * 1024;   // 設計書 §5.2 M3 (d)① / §4.1.7
+const CORE_MAX_BYTES = 60 * 1024;   // MOD-MCP-07(W2-DN7): 既定の core 面は 60KB 以下(以前は 120KB)   // 設計書 §5.2 M3 (d)① / §4.1.7
 
 // DXR パストレーサー(Q1a)。toolset/pathTracer.ts が full / core / shell 面の末尾へ足す(legacy 面には出さない)。
 const PT_TOOLS = ["dx12_render_reference", "dx12_render_reference_status", "dx12_render_reference_cancel"];
 const VG_TOOLS = ["dx12_vg_stats", "dx12_set_virtual_geometry"];
 const BLENDER_PLACE_TOOLS = ["dx12_blender_place"];   // toolset/blenderPlace.ts(Blender の配置をそのまま置く)
 const ORACLE_TOOLS = ["dx12_oracle"];   // toolset/oracles.ts(書き換えられない正解: 金画像・性能予算・封印。seal だけ guarded)
+const VISUAL_TOOLS = ["dx12_visual", "dx12_perf_gate"];   // toolset/visual.ts(視覚回帰と性能ゲート。長尾 = tools/list には出さず dx12_call で使う。M0 の総バイト数の上限に収めるため。golden の approve だけ guarded)
 const LUA_STEP_TOOLS = ["dx12_lua_step"];   // toolset/luaStep.ts(eval_lua → step_frames → eval_lua を 1 回に束ねた guarded な合成ツール)
 console.log("[1] legacy 面: M0 のスナップショットと一致");
 const legacy = await listTools("legacy");
@@ -62,8 +64,8 @@ check("旧 220 本の inputSchema と description は完全一致", inputDiff.le
 check("full 面に outputSchema は 1 つも出ない(情報の無い共通 {result:any} を削除)", full.tools.every((t: any) => !t.outputSchema));
 {
   const annDiff = rest.filter((t: any, i: number) => !eq(t.annotations, legacy.tools[i].annotations)).map((t: any) => t.name);
-  check("annotations が変わったのは guarded な 8 本(destructiveHint:true を足しただけ)に限る", eq([...annDiff].sort(), [...M3_DESTRUCTIVE_HINT_ADDED].sort()), annDiff);
-  check("その 8 本の destructiveHint は true、readOnlyHint は付いていない", M3_DESTRUCTIVE_HINT_ADDED.every((n) => { const a = rest.find((t: any) => t.name === n)?.annotations; return a?.destructiveHint === true && a?.readOnlyHint !== true; }));
+  check("annotations が変わったのは guarded な 3 本(destructiveHint:true を足しただけ)に限る", eq([...annDiff].sort(), [...M3_DESTRUCTIVE_HINT_ADDED].sort()), annDiff);
+  check("その 3 本の destructiveHint は true、readOnlyHint は付いていない", M3_DESTRUCTIVE_HINT_ADDED.every((n) => { const a = rest.find((t: any) => t.name === n)?.annotations; return a?.destructiveHint === true && a?.readOnlyHint !== true; }));
 }
 check(`full の tools/list(${full.bytes} B)が M0 基準(${M0_BYTES} B)以下`, full.bytes <= M0_BYTES, `${full.bytes} > ${M0_BYTES}`);
 const shellBytes = full.tools.slice(0, 5).reduce((a: number, t: any) => a + Buffer.byteLength(JSON.stringify(t)), 0);
@@ -112,7 +114,10 @@ check("shell の alwaysLoad は 5 本ちょうど(増やさない)", core.tools.
   const same = CORE_LEGACY.filter((n) => {
     const c = core.tools.find((t: any) => t.name === n);
     const l = legacy.tools.find((t: any) => t.name === n);
-    return c && l && sha(c.inputSchema) === sha(l.inputSchema) && eq(c.annotations, l.annotations);
+    // core の tools/list は listCompact(MOD-MCP-07)で詰めてある。旧ツールを同じ関数に通したものと同一であること
+    // (型・enum・必須・範囲は旧ツールのまま。変わるのは定型の $schema と引数の説明の長さだけ)。
+    const lc = l && compactTool(l);
+    return c && l && sha(c.inputSchema) === sha(lc.inputSchema) && eq(c.annotations, lc.annotations);
   });
   check(`旧ツールのまま Core に入る ${CORE_LEGACY.length} 本は inputSchema と annotations が旧ツールと同一`, same.length === CORE_LEGACY.length, CORE_LEGACY.filter((n) => !same.includes(n)));
 }
@@ -145,7 +150,7 @@ check("shell の alwaysLoad は 5 本ちょうど(増やさない)", core.tools.
   const named = [...INSTRUCTIONS_CORE.matchAll(/dx12_[a-z_]+/g)].map((m) => m[0]);
   const listedSet = new Set(coreNames);
   const legacySet = new Set(LEGACY_NAMES);
-  const unresolved = [...new Set(named)].filter((n) => !listedSet.has(n) && !legacySet.has(n) && !FLEET_TOOL_SET.has(n) && !JOB_TOOL_SET.has(n) && !EDITOR_TOOL_SET.has(n) && !SCENE_SPEC_TOOL_SET.has(n) && !LUA_STEP_TOOLS.includes(n) && !ORACLE_TOOLS.includes(n) && !BLENDER_PLACE_TOOLS.includes(n) && !/^dx12_(get|set|list)_?$/.test(n) && !["dx12_"].includes(n));
+  const unresolved = [...new Set(named)].filter((n) => !listedSet.has(n) && !legacySet.has(n) && !FLEET_TOOL_SET.has(n) && !JOB_TOOL_SET.has(n) && !EDITOR_TOOL_SET.has(n) && !SCENE_SPEC_TOOL_SET.has(n) && !LUA_STEP_TOOLS.includes(n) && !ORACLE_TOOLS.includes(n) && !VISUAL_TOOLS.includes(n) && !BLENDER_PLACE_TOOLS.includes(n) && !/^dx12_(get|set|list)_?$/.test(n) && !["dx12_"].includes(n));
   check("instructions(core)が挙げる dx12_ 名は tools/list か旧ツールに実在(省略記法を除く)", unresolved.length === 0, unresolved);
 }
 
@@ -159,6 +164,7 @@ check("core 面の dx12_call は guarded を実行できない旨を説明して
 
 console.log("[5] alias 網羅: 旧 220 名がすべて dx12_call で解決できる");
 process.env.DX12_MCP_PORT = "1";   // エンジンには繋がない(同梱スナップショット + 登録済みツールだけ)
+process.env.DX12_MCP_SURFACE ??= "full";   // 既定は core(MOD-MCP-07)。このテストは full 面を前提にする
 await import("./toolset/all.ts");
 const { shell } = await import("./toolset/shell.ts");
 {
@@ -204,7 +210,7 @@ console.log("[6] effect の分類(M3 で見直した点)");
   check("look_at = write_scene(rotation を書く。同梱マニフェスト = エンジンの表を修正済み)", eff("dx12_look_at") === "write_scene", eff("dx12_look_at"));
   check("screenshot_from / focus_and_screenshot / camera_path = write_setting(エディタカメラを動かして撮るだけ)", ["dx12_screenshot_from", "dx12_focus_and_screenshot", "dx12_camera_path"].every((n) => eff(n) === "write_setting"), ["dx12_screenshot_from", "dx12_focus_and_screenshot", "dx12_camera_path"].map(eff));
   check("vfx_preview / sequence_preview = runtime", eff("dx12_vfx_preview") === "runtime" && eff("dx12_sequence_preview") === "runtime");
-  check("guarded は 11 本(git 書き込み系 7 + eval_lua + delete_asset + build_game + net_launch_test_client)", shell.catalog.docs.filter((d) => d.tier === "legacy" && d.effectClass === "guarded").length === 11, shell.catalog.docs.filter((d) => d.effectClass === "guarded").map((d) => d.id));
+  check("guarded(旧ツール)は 10 本(git 書き込み系 6 + eval_lua + delete_asset + build_game + net_launch_test_client)", shell.catalog.docs.filter((d) => d.tier === "legacy" && d.effectClass === "guarded").length === 10, shell.catalog.docs.filter((d) => d.effectClass === "guarded").map((d) => d.id));
   check("git_status / git_branches は read", eff("dx12_git_status") === "read" && eff("dx12_git_branches") === "read");
   const { CONDITIONAL_WRITE } = await import("./catalog.ts");
   check("validate_layout は fix:'safe' / 'all' のときだけ書く(dryRun で実行しない条件)", CONDITIONAL_WRITE.dx12_validate_layout({ fix: "safe" }) && CONDITIONAL_WRITE.dx12_validate_layout({ fix: "all" }) && !CONDITIONAL_WRITE.dx12_validate_layout({}) && !CONDITIONAL_WRITE.dx12_validate_layout({ fix: "none" }));

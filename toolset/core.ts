@@ -86,13 +86,24 @@ export async function run(fn: () => Promise<unknown>): Promise<ToolResult> {
   }
 }
 
-// 画像結果(PNG)を image ブロック + text(path/サイズ) で返す。
-export function imageResult(pngPath: string, extra: Record<string, unknown>): ToolResult {
-  const data = fs.readFileSync(pngPath).toString("base64");
+export type ImageMime = "image/png" | "image/jpeg";
+
+/**
+ * image ブロックの mimeType を決める(W2-NB-A1)。エンジンが返した mime(image/png | image/jpeg)を最優先し、
+ * 無ければ(旧エンジン・旧の呼び出し)ファイルの拡張子、それも無ければ PNG。既定の挙動は従来どおり image/png。
+ */
+export function imageMimeFor(file: string, engineMime?: unknown): ImageMime {
+  if (engineMime === "image/jpeg" || engineMime === "image/png") return engineMime;
+  return /\.jpe?g$/i.test(file) ? "image/jpeg" : "image/png";
+}
+
+// 画像結果(PNG / JPEG)を image ブロック + text(path/サイズ) で返す。mime を渡すとそれが image の mimeType になる(jpeg のとき image/jpeg)。
+export function imageResult(imgPath: string, extra: Record<string, unknown>, mime?: unknown): ToolResult {
+  const data = fs.readFileSync(imgPath).toString("base64");
   return {
     content: [
-      { type: "image", data, mimeType: "image/png" },
-      { type: "text", text: JSON.stringify({ path: pngPath, ...extra }) },
+      { type: "image", data, mimeType: imageMimeFor(imgPath, mime) },
+      { type: "text", text: JSON.stringify({ path: imgPath, ...extra }) },
     ],
   };
 }

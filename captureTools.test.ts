@@ -85,7 +85,7 @@ class McpStdio {
 
   constructor(port: number) {
     this.proc = spawn(process.execPath, [INDEX_TS], {
-      env: { ...process.env, DX12_MCP_PORT: String(port), DX12_MCP_HOST: "127.0.0.1", DX12_ASSETS_DIR: "" },
+      env: { ...process.env, DX12_MCP_SURFACE: "full", DX12_MCP_PORT: String(port), DX12_MCP_HOST: "127.0.0.1", DX12_ASSETS_DIR: "" },
       stdio: ["pipe", "pipe", "pipe"],
     });
     this.proc.stdout.setEncoding("utf8");
@@ -173,6 +173,16 @@ const REF_PNG   = writePng("reference.png", 32, 24, 250, 5);
 const FINAL_PNG = writePng("final.png",     32, 24, 150, 120);
 const SCENE_PNG = writePng("scene.png",     32, 24, 150, 120);
 
+// W2-A13 のエンジンが返す形の JPEG 応答(縮小の結果 encodedW / encodedH / bytes / scale / mime と files.jpeg)。
+// 中身は JPEG のマジック(FF D8 FF)から始まる適当なバイト列。TS 側は読んで base64 にするだけで符号化しない。
+const FINAL_JPG = path.join(TMP, "final.jpg");
+fs.writeFileSync(FINAL_JPG, Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46, 0xff, 0xd9]));
+const JPEG_REPLY = (params: any) => ({
+  path: FINAL_JPG, files: { jpeg: FINAL_JPG, ...(params.formats?.includes("png") ? { png: FINAL_PNG } : {}) },
+  width: 32, height: 24, encodedW: 16, encodedH: 12, bytes: 12, scale: 0.5, mime: "image/jpeg",
+  source: "backbuffer", postApplied: true, deterministic: false, taa: true, mode: "Editor",
+});
+
 // ── 偽エンジン本体 ─────────────────────────────────────────────
 
 const ASSETS_DIR = path.join(TMP, "proj", "assets");
@@ -191,6 +201,7 @@ function makeEngine(): EngineHandler {
         } };
       // ★ポスト前(シーン RT)。source フィールドでどちらを撮ったか自己申告する。
       case "screenshot":
+        if (params.format === "jpeg") return { result: JPEG_REPLY(params) };
         return { result: {
           path: SCENE_PNG, width: 32, height: 24,
           source: "sceneRT(pre-post)",
@@ -199,6 +210,7 @@ function makeEngine(): EngineHandler {
         } };
       // ★ポスト後(バックバッファ)。
       case "screenshot_final":
+        if (params.format === "jpeg" || (params.formats ?? []).includes("jpeg")) return { result: JPEG_REPLY(params) };
         return { result: {
           path: FINAL_PNG, width: 32, height: 24,
           source: "backbuffer", postApplied: true,
@@ -268,10 +280,12 @@ await mcp.init();
   const shot = tools.find((t: any) => t.name === "dx12_screenshot");
   const final = tools.find((t: any) => t.name === "dx12_screenshot_final");
   assert.ok(final, "dx12_screenshot_final が登録されていない");
-  const want = ["deterministic", "gizmos", "path", "settleFrames"];
+  const want = ["deterministic", "gizmos", "path", "settleFrames", "waitIblRebake"];  // waitIblRebake は W1-C9
   // dx12_screenshot_final だけが Q2(校正)の出力形式 / 任意解像度(format, formats, width, height)を持つ。dx12_screenshot(ポスト前)には付けない。
-  assert.deepEqual(Object.keys(final.inputSchema?.properties ?? {}).sort(), [...want, "format", "formats", "height", "width"].sort());
-  assert.deepEqual(Object.keys(shot.inputSchema?.properties ?? {}).sort(), want);
+  // W2-NB-A1: 画像の返却の縮小(quality / maxEdge / crop)は両方に付く。source は dx12_screenshot だけ。
+  const shrink = ["crop", "maxEdge", "quality"];
+  assert.deepEqual(Object.keys(final.inputSchema?.properties ?? {}).sort(), [...want, ...shrink, "format", "formats", "height", "width"].sort());
+  assert.deepEqual(Object.keys(shot.inputSchema?.properties ?? {}).sort(), [...want, ...shrink, "format", "formats", "source"].sort());
   pass("dx12_screenshot / dx12_screenshot_final が {path, deterministic, settleFrames, gizmos} を宣言(final は + format/formats/width/height)");
 
   // gizmos:false は「この 1 枚だけ」= 撮り終われば必ず元へ戻る、が説明に書かれていること。
@@ -457,6 +471,60 @@ console.log("\n[7] assetsDir はエンジンに聞く(ログからの推定ハ�
   assert.match(r.assetsDirResolvedBy, /dx12_ping/);
   assert.ok(fs.existsSync(path.join(ASSETS_DIR, "scenes", "written.json")), "シーンが書かれていない");
   pass("dx12_ping の assetsDir を正として使い、get_log を一発も撃たない");
+}
+
+console.log("\n[8] 画像の返却の縮小(W2-NB-A1) — format:jpeg / quality / maxEdge / crop / source を通し、mime で mimeType を決める");
+{
+  // 旧の呼び出しは image/png のまま・余計な引数をエンジンへ送らない。
+  let before = eng.received.length;
+  const old = await mcp.callTool("dx12_screenshot_final", { path: "shots/old" });
+  assert.equal(old.result.content[0].mimeType, "image/png");
+  assert.deepEqual(eng.received.slice(before)[0].params, { path: "shots/old" });
+  pass("旧の呼び出し(引数なし)は image/png で、縮小の引数をエンジンへ足さない");
+
+  // screenshot_final: jpeg → image/jpeg、縮小の引数はそのまま届く。
+  before = eng.received.length;
+  const crop = { x: 0.1, y: 0.2, w: 0.5, h: 0.5 };
+  const fin = await mcp.callTool("dx12_screenshot_final", { format: "jpeg", quality: 70, maxEdge: "std", crop });
+  assert.equal(fin.result.content[0].type, "image");
+  assert.equal(fin.result.content[0].mimeType, "image/jpeg");
+  assert.equal(Buffer.from(fin.result.content[0].data, "base64")[0], 0xff, "JPEG のバイト列がそのまま base64 で返っていない");
+  const finMeta = JSON.parse(fin.result.content[1].text);
+  assert.equal(finMeta.mime, "image/jpeg");
+  assert.deepEqual([finMeta.encodedW, finMeta.encodedH, finMeta.bytes, finMeta.scale], [16, 12, 12, 0.5]);
+  assert.deepEqual(eng.received.slice(before)[0].params, { format: "jpeg", quality: 70, maxEdge: "std", crop });
+  pass("screenshot_final {format:jpeg, quality, maxEdge:'std', crop} が届き、image/jpeg と encodedW/H・bytes・scale が返る");
+
+  // maxEdge は数値でもよい。formats:[png,jpeg] は jpeg が主(エンジンの mime に従う)。
+  before = eng.received.length;
+  const multi = await mcp.callTool("dx12_screenshot_final", { formats: ["png", "jpeg"], maxEdge: 800 });
+  assert.equal(multi.result.content[0].mimeType, "image/jpeg");
+  assert.equal(eng.received.slice(before)[0].params.maxEdge, 800);
+  pass("maxEdge は数値も通り、formats:[png,jpeg] はエンジンの mime(jpeg)で image/jpeg になる");
+
+  // screenshot: source / format / maxEdge が届く。
+  before = eng.received.length;
+  const sc = await mcp.callTool("dx12_screenshot", { source: "final", format: "jpeg", maxEdge: "hi" });
+  assert.equal(sc.result.content[0].mimeType, "image/jpeg");
+  assert.deepEqual(eng.received.slice(before)[0].params, { source: "final", format: "jpeg", maxEdge: "hi" });
+  pass("screenshot {source:'final', format:jpeg, maxEdge:'hi'} が届き image/jpeg で返る");
+
+  // dx12_call(全ツールの入口)経由でも縮小の引数がそのまま届き、image/jpeg が落ちずに返る。
+  before = eng.received.length;
+  const viaCall = await mcp.callTool("dx12_call", { name: "dx12_screenshot_final", args: { format: "jpeg", maxEdge: "std" } });
+  assert.notEqual(viaCall.result.isError, true, JSON.stringify(viaCall).slice(0, 300));
+  assert.equal(viaCall.result.content[0].mimeType, "image/jpeg");
+  assert.deepEqual(eng.received.slice(before).filter((r) => r.method === "screenshot_final")[0].params, { format: "jpeg", maxEdge: "std" });
+  pass("dx12_call {name:'dx12_screenshot_final', args:{format:jpeg, maxEdge:'std'}} も引数を通し image/jpeg で返る");
+
+  // 範囲外・不正な形は MCP の入口(zod)で弾く(エンジンへ撃たない)。
+  for (const bad of [{ quality: 40 }, { quality: 99 }, { maxEdge: "big" }, { maxEdge: 8 }, { crop: { x: 0, y: 0, w: 2, h: 1 } }, { format: "gif" }]) {
+    before = eng.received.length;
+    const r = await mcp.callTool("dx12_screenshot_final", bad);
+    assert.equal(r?.result?.isError === true || r?.error != null, true, `不正な引数が通った: ${JSON.stringify(bad)}`);
+    assert.equal(eng.received.length, before, `不正な引数でエンジンを撃った: ${JSON.stringify(bad)}`);
+  }
+  pass("quality 範囲外 / maxEdge 不正 / crop 範囲外 / 未知の format は入口で弾かれ、エンジンへ届かない");
 }
 
 mcp.kill();

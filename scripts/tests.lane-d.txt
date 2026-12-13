@@ -1,0 +1,34 @@
+# レーン D が追加するテスト（1 行 1 ファイル）。base の後ろに、a→b→c→d の順で連結される。
+runTestsList.test.mjs
+vfxPreviewTx.test.ts
+fleetMaterialize.test.ts
+autosaveGuide.test.ts
+eval/e2e.test.ts
+eval/noPaidApi.test.ts
+../dogfood/collect.test.mjs
+genBudgets.test.mjs
+../scorecard/report.test.mjs
+../scorecard/baseline_perf.test.mjs
+visualKind.test.ts
+perfGate.test.ts
+ciSuite.test.ts
+screenshotIblHints.test.ts
+engineE2e.test.ts
+qualityPresetTools.test.ts
+../bench/vfx_shimmer.test.mjs
+../bench/temporal_metrics.test.mjs
+mcpCoverage.test.ts
+scripts/feature_coverage.test.mjs
+guideVfxSequence.test.ts
+defaultSurface.test.ts
+shotMetrics.test.ts
+reviewRules.test.ts
+shotReview.test.ts
+vfxPreviewSolo.test.ts
+
+# NB-P(lane-f)が足すテスト。ここだけに書く(NB0 が作った枠)
+# ==== lane-D:p begin ====
+# ==== lane-D:p end ====
+# NB-S(lane-g)が足すテスト
+# ==== lane-D:s begin ====
+# ==== lane-D:s end ====

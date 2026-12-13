@@ -38,7 +38,7 @@ dx12_engine_stop {}                         → 終わったら止める(閉じ�
 - **長い処理はジョブ**(M6): ビルド・ctest・UI テスト・スクショの一括撮影・ベンチ・プレイテスト・cook は `dx12_job_start` → `dx12_job_status {id, waitSec:30}`。サブエージェントでも 2 分で切れない。詳細 `dx12_guide {topic:"jobs"}`・`docs/MCP.md` §0-8。MCP サーバを再起動してもジョブは残る(`dx12_job_list`)。UI テストは既定で `build_game`(Game.exe を前面起動する)を除外する。
 - **副作用の安全性**(M5): `dx12_call {idempotency_key}` で write 系の再送が安全(省略しても自動採番・タイムアウト時に自動再送)。`dryRun:true` はエンジンが実際の影響を返す。`dx12_batch` の失敗はファイルも戻す(journal)。後から戻すのは `journal_list` / `journal_restore`。guarded はエンジン側の確認トークンでも止まる。詳細 `docs/MCP.md` §13。
 - **起動モード**: `background`(既定。窓は画面外・前面化しない)/ `headless`(窓なし・画面が要らない検証)。**`visible` は使わない**(既定で拒否。`DX12_MCP_ALLOW_VISIBLE=1` と `confirm:true` が要り、それでも実マウスとフォーカスを奪い得る。人の PC 操作を妨げる)。
-- **プロジェクト**: 省略すると使い捨てを自動生成(停止後 24 時間は残る)。実プロジェクトを渡すと MCP の自動保存でそのフォルダに書き込まれる(同じフォルダを別のエンジンが使っていれば断る)。
+- **プロジェクト**: 省略すると使い捨てを自動生成(停止後 24 時間は残る)。実プロジェクトを渡すと MCP の自動保存でそのフォルダに書き込まれる(人の未保存の変更があると止まる。guide autosave)(同じフォルダを別のエンジンが使っていれば断る)。
 - **他のエンジンを見る**: `dx12_engine_attach {port|engine}` は**読み取り専用**(`effect:"read"` の method だけ)。持ち主が接続している間は `E_ENGINE_BUSY`(単一クライアントの枠を奪わない)。書き込みが要るなら自分専用を起動する。
 - **複数持つとき**: `dx12_call {name, args, engine:"<id|name|port>"}` でその 1 回だけ別のエンジンへ。既定の切替は `dx12_call {name:"dx12_engine_use", args:{engine}}`(`"none"` で従来の探索へ)。
 - **従来どおりの運用**(ユーザーが手で起動して繋ぐ)も動く: 束縛が無ければ `DX12_MCP_PORT` → ポートファイル → 8787 の順に探す。
@@ -538,7 +538,10 @@ Hyper3D と Sketchfab は API キーが要るので状態だけ報告する。
 ## 未保存の確認モーダルはもう出ない（自動保存）
 
 MCP クライアントが繋がっている間、エンジンは**最後の書き込みから 2 秒アイドルしたら
-現在シーンをディスクへ本保存する**。だから:
+現在シーンをディスクへ本保存する**。ただし**人の未保存の変更(エディタ操作・仮想入力)が混ざっていると本体へは書かず**、
+世代(`scene_backups`、理由 `protect-human-edits`、30 秒間隔)へ退避して止まる。`editor_state` の
+`autosave.blockedByHumanEdits` が true なら人に保存を依頼する(詳細は `dx12_guide autosave`)。
+`engine_stop` / `engine_refresh` / MCP のアイドル停止は taskkill で保存を通らない。だから:
 
 - 「保存していない変更があります」「保存されていない自動保存が見つかりました」は**出ない**
   （AI はモーダルを押せないので、出るとツール呼び出しが 8 秒でタイムアウトしてハングと区別が付かなかった）。
@@ -550,6 +553,46 @@ MCP クライアントが繋がっている間、エンジンは**最後の書�
   （直近 20 世代）。壊した時はここから戻す。
 - 副作用: 古い形式で保存されていたシーンは、最初の自動保存で**現在の形式に書き直される**
   （新しいキーが増える）。中身は同じだが git の差分は出る。
+
+---
+
+## ★ Git — 大きな作業の前に保存点、push / PR / リリースは人の承認
+
+エディタには Git の安全網がある(使い方は `docs/GIT_GUIDE.md`)。AI が知っておくこと:
+
+- **保存点(自動のスナップショット)**: エディタは作業ツリーの丸ごと(未追跡を含む)を `refs/uno/checkpoints/<worktree>/<ブランチ>/<時刻>-<乱数>`
+  (1 つの保存点が 1 本の ref)に記録している(10 分ごと・変更があるときだけ。ブランチや作業ツリーを変える操作の直前にも)。
+  ブランチ・ステージ・作業ツリーには触れず、通常の push では送られない(**`git push --mirror` や `refs/*` を含む refspec、
+  `remote.*.mirror=true` だと送られる**。AI は push にそれらを使わない。エディタはその設定を見つけると自動の保存点を止める)。
+  100MB を超えるファイルとエディタ内の未保存のシーンは入らない。**大きな作業(一括生成・大量の配置・シーンの作り直し)の前は、
+  `dx12_git_checkpoint_create {reason}` で自分で保存点を作ってから始める**(commit で区切りを作ってもよい)。
+  戻すのは `dx12_git_checkpoint_list {ref}` で今との差を読み → `dx12_git_checkpoint_restore {ref, dryRun:true}` → 承認 → 実行
+  (戻す直前の状態も保存点に残る)。破壊的な操作(checkout / merge / pull / revert / discard / restore / stash の戻しなど)の返り値の
+  `checkpoint` に、その直前に自動で作られた保存点が入る。
+- **Git / GitHub の MCP ツール(`dx12_git_*` / `dx12_gh_*`。手順は `dx12_guide {topic:"git"}`)**: 状態は `git_status`・履歴は `git_log`・差分は
+  `git_diff`(シーンは意味差分)・メッセージの案は `git_commit_suggest`。作業ツリーを変える操作は `dryRun:true` で `wouldChange` /
+  `sceneWouldReload` を先に確かめる。返り値は `changedFiles` / `checkpoint` / `sceneReloaded` / `sceneGeneration`。
+  長い操作(push / pull / fetch / checkout / merge / PR 作成 / リリース作成)はエンジンの Git ワーカーで走り、`background:true` で
+  `opId` を受け取って `git_op_status` で読む。止めるのは `git_op_cancel`。エラーの `fix` はそのまま撃ち直せる
+  (`E_DIRTY_TREE` → `git_stash_push`、`E_NON_FAST_FORWARD` → `git_pull`、`E_LARGE_FILE` → `git_lfs_track`、`E_MODE_CONFLICT` → `dx12_stop`)。
+  人にしか直せないもの(`E_AUTH` / `E_GH_NOT_LOGGED_IN` / `E_NO_REMOTE` / `E_NOT_REPO`)の `fix` は `dx12_editor_notify`。
+- **LFS のファイルロック**: `.blend` `.psd` `.hf` `.smsh` `.splat` などマージできないファイルは、チームではロックして編集する。
+  他の人がロックしているファイルを AI が上書きしない(シーンの保存でトーストの警告が出る)。`git_lfs_locks` で状況を読み、
+  `git_lfs_lock` で自分が取る。他の人のロックを外す `git_lfs_unlock {force:true}` は持ち主の作業を壊しうるので人に確認する。
+  サーバーがロックに対応していないときは `available:false` で返る。
+- **競合の予報**: `git_fetch` の後に `git_conflict_forecast` を読み、`git_merge` / `git_pull` を撃つ前に人へ伝える。
+  競合したシーンは `git_scene_conflicts` で項目ごとに読み、`git_scene_resolve` で選ぶ。
+- **コミットメッセージ**: `git_commit_suggest` が、変更から規則でメッセージの案を作る(Git 窓の「提案」ボタンと同じ)。
+  形は `シーン main: Player を追加、Light の強さを変更`。
+
+やってはいけないこと:
+
+- **push / PR の作成・マージ / リリースは人の承認を取ってから**(`git_push` などは guarded。`confirm:true` は人が承認した後だけ)。
+  GitHub への書き込み(PR・Issue・リリース)は AI から勝手にしない。
+- force push・履歴の書き換え・人の未コミットの変更を捨てる操作は、頼まれていなければしない。
+- 人が編集中のシーン(`autosave.blockedByHumanEdits` が true)を、AI がコミットや checkout で巻き込まない。
+  作業ツリーを変える操作(`git_checkout` / `git_merge` / `git_pull`)の後は、開いているシーンが読み直される。
+  `sceneGeneration` が変わるので、`entityId` を持ち越さず取り直す(上の「entityId は同じ sceneGeneration の間だけ」)。
 
 ---
 
@@ -1846,6 +1889,7 @@ dx12_vfx_preview(name:"FX_explosion", fire:true, seconds:1, frames:8)   # ワン
 `dx12_vfx_preview` は **先に放出器を一時的に遠くへ退けて「効果が無いときの絵」を 1 枚撮り**、
 それとの差で効果の面積・明るさ・白飛びを数える（撮り終わったら必ず元へ戻す）。
 フレーム間の差だけで測ると、**同じ場所で燃え続ける炎を「出ていない」と誤判定する**ため。
+**プレビュー全体は 1 つの MCP トランザクションで包まれ、最後に rollback される**（Undo には残らない。ただしエンジン側(L1)でクリーン状態の復元が入るまでは、rollback の約 2 秒後に自動保存が main.json を書き直し、バックアップも増えることがある）。トランザクションはエンジン全体で 1 つなので、プレビュー中の数秒は**他の MCP 書き込みを並行して出さない**（巻き込まれて破棄される。破棄が起きたら結果の `notes` に警告が出る）。この間は play / open_scene / new_scene も MODE_CONFLICT になる。
 
 **倍率**: `scale`(大きさ。size/speed/offset/lightRange) / `rate`(密度) / `intensity`(HDR 強度) /
 `color`(加算レイヤーの主色だけ。煙は元の色のまま・終了色は明度比を保って追従) / `oneShot` / `life` / `light`。

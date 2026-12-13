@@ -29,8 +29,9 @@ process.on("exit", () => { try { fs.rmSync(TEST_FLEET_DIR, { recursive: true, fo
 
 export function startMcp(env: Record<string, string>, opts: { cwd?: string } = {}): McpClient {
   const proc = spawn(process.execPath, [path.join(here, "index.ts")], {
+    // 既定の面は core(MOD-MCP-07)。面を指定しないテストは従来の full で動かし、既定そのものは defaultSurface.test.ts が見る。
     // フリートのレジストリはテストごとの一時フォルダ(実ユーザーの %LOCALAPPDATA%/UnoEngine/fleet を触らない)。
-    cwd: opts.cwd ?? here, env: { ...process.env, DX12_MCP_CONNECT_BACKOFF_MS: "0", DX12_FLEET_DIR: TEST_FLEET_DIR, ...env }, stdio: ["pipe", "pipe", "pipe"],
+    cwd: opts.cwd ?? here, env: { ...process.env, DX12_MCP_CONNECT_BACKOFF_MS: "0", DX12_FLEET_DIR: TEST_FLEET_DIR, DX12_MCP_SURFACE: "full", ...env }, stdio: ["pipe", "pipe", "pipe"],
   });
   let buf = "";
   let nid = 1;

@@ -22,7 +22,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const mock = await startMockEngine({});
 const proc = spawn(process.execPath, [path.join(here, "index.ts")], {
-  env: { ...process.env, DX12_MCP_PORT: String(mock.port), DX12_MCP_CONNECT_BACKOFF_MS: "0" }, stdio: ["pipe", "pipe", "pipe"],
+  env: { ...process.env, DX12_MCP_SURFACE: "full", DX12_MCP_PORT: String(mock.port), DX12_MCP_CONNECT_BACKOFF_MS: "0" }, stdio: ["pipe", "pipe", "pipe"],
 });
 let buf = ""; let nid = 1; const pend = new Map<number, (m: any) => void>();
 proc.stdout.setEncoding("utf8");

@@ -527,6 +527,115 @@
       ],
       "holdout": "bake my blender material into textures for the engine",
       "core": []
+    },
+    {
+      "id": 35,
+      "design": "dx12_git_commit_suggest",
+      "expect": [
+        "dx12_git_commit_suggest"
+      ],
+      "queries": [
+        "今の変更からコミットメッセージの案を作って",
+        "コミットメッセージを何て書けばいいか提案して"
+      ],
+      "holdout": "suggest a commit message for my changes",
+      "core": []
+    },
+    {
+      "id": 36,
+      "design": "dx12_git_checkpoint_restore",
+      "expect": [
+        "dx12_git_checkpoint_restore",
+        "dx12_git_checkpoint_list"
+      ],
+      "queries": [
+        "間違えたので保存点まで巻き戻したい",
+        "自動で作られたチェックポイントの一覧を見て戻したい"
+      ],
+      "holdout": "roll back to an earlier checkpoint",
+      "core": []
+    },
+    {
+      "id": 37,
+      "design": "dx12_gh_pr_create",
+      "expect": [
+        "dx12_gh_pr_create"
+      ],
+      "queries": [
+        "プルリクエストを作ってレビュー依頼を出したい",
+        "今のブランチで PR を出して"
+      ],
+      "holdout": "open a pull request for this branch",
+      "core": []
+    },
+    {
+      "id": 38,
+      "design": "dx12_gh_run_log",
+      "expect": [
+        "dx12_gh_run_log",
+        "dx12_gh_run_list"
+      ],
+      "queries": [
+        "CI が落ちた原因を Actions のログから調べたい",
+        "GitHub Actions の失敗した実行を見たい"
+      ],
+      "holdout": "why did the CI run fail",
+      "core": []
+    },
+    {
+      "id": 39,
+      "design": "dx12_git_scene_conflicts",
+      "expect": [
+        "dx12_git_scene_conflicts",
+        "dx12_git_scene_resolve"
+      ],
+      "queries": [
+        "シーンのマージ競合を項目ごとに見て解決したい",
+        "コンフリクトしたシーンを自分の版で解決して"
+      ],
+      "holdout": "resolve the scene merge conflict",
+      "core": []
+    },
+    {
+      "id": 40,
+      "design": "dx12_git_stash_push",
+      "expect": [
+        "dx12_git_stash_push",
+        "dx12_git_stash_list"
+      ],
+      "queries": [
+        "作業中の変更を一時的に退避したい",
+        "スタッシュして作業ツリーをきれいにして"
+      ],
+      "holdout": "stash my uncommitted changes",
+      "core": []
+    },
+    {
+      "id": 41,
+      "design": "dx12_git_lfs_track",
+      "expect": [
+        "dx12_git_lfs_track",
+        "dx12_git_lfs_status"
+      ],
+      "queries": [
+        "100MB を超える大きいファイルを LFS で管理したい",
+        "大きいファイルで push できないので LFS に載せて"
+      ],
+      "holdout": "track a large file with git lfs",
+      "core": []
+    },
+    {
+      "id": 42,
+      "design": "dx12_git_conflict_forecast",
+      "expect": [
+        "dx12_git_conflict_forecast"
+      ],
+      "queries": [
+        "取り込む前に競合しそうなファイルを予報して",
+        "pull したら衝突しそうか事前に知りたい"
+      ],
+      "holdout": "forecast merge conflicts before pulling",
+      "core": []
     }
   ],
   "_doc2": "holdout は言い換えの検証用(辞書・ヒントの調整に使っていない英語/口語の 1 通り)。discovery.test.ts は queries と holdout の両方を数える。",

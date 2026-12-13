@@ -21,7 +21,7 @@ reg(
 reg(
   "dx12_set_post_process",
   "ポストプロセス設定変更",
-  "ポストプロセスのフィールドを指定分だけ更新する(未指定フィールドは現状維持)。カラーグレーディング(exposure/contrast/brightness/saturation/warmth/hueShift/tint) / 自動露出(autoExposureOn/ae*) / 3D LUT(lutOn/lutPath/lutAmount) / ブルーム・ビネット(bloom/bloomThreshold/bloomKnee/bloomRadius/vignette) / ゴッドレイ(godraysOn/gr*) / レンズフレア(lensflareOn/lf*) / 被写界深度(dofOn/dof*) / モーションブラー(motionBlurOn/mb*) / スタイライズ(chromatic/pixelSize/posterize/ditherLevels/scanline/sharpen/grain) / 色操作(invert/sepia/grayscale) / 歪み(lens/waveAmp・Freq・Speed/radial/glitch) / 輪郭(outline/outlineColor) / fxaaOn / debandOn。各エフェクトは <name>On(bool) で有効化しないと数値を変えても見た目に効かない。先に dx12_get_post_process で現状値を確認するとよい。★適用後にエンジンから読み返した実値を current に入れて返す(要求と食い違うものは mismatched に出る)。",
+  "ポストプロセスのフィールドを指定分だけ更新する(未指定フィールドは現状維持)。カラーグレーディング(exposure/contrast/brightness/saturation/warmth/hueShift/tint) / 自動露出(autoExposureOn/ae*) / ローカル露出(localExposureOn/le*) / 3D LUT(lutOn/lutPath/lutAmount) / ブルーム・ビネット(bloom/bloomThreshold/bloomKnee/bloomRadius/vignette) / ゴッドレイ(godraysOn/gr*) / レンズフレア(lensflareOn/lf*) / 被写界深度(dofOn/dof*) / モーションブラー(motionBlurOn/mb*) / スタイライズ(chromatic/pixelSize/posterize/ditherLevels/scanline/sharpen/grain) / 色操作(invert/sepia/grayscale) / 歪み(lens/waveAmp・Freq・Speed/radial/glitch) / 輪郭(outline/outlineColor) / fxaaOn / debandOn。各エフェクトは <name>On(bool) で有効化しないと数値を変えても見た目に効かない。先に dx12_get_post_process で現状値を確認するとよい。★適用後にエンジンから読み返した実値を current に入れて返す(要求と食い違うものは mismatched に出る)。",
   {
     enabled: z.boolean().optional().describe("マスタースイッチ(false で全エフェクト素通し)。"),
     // エンジンは以前から tonemapper を受けていたのに、このスキーマに無いせいで MCP から渡せなかった。
@@ -69,6 +69,13 @@ reg(
     aeEvComp: z.number().optional().describe("EV 補正(+で明るく)。既定 0。"),
     aeLogMin: z.number().optional().describe("測光レンジ下限(log2 輝度)。既定 -8。"),
     aeLogMax: z.number().optional().describe("測光レンジ上限(log2 輝度)。既定 4。"),
+    // ── ローカル露出(UE5 の Local Exposure 相当。トーンマップ前・露出後の対数輝度で明部/暗部のコントラストだけを局所的に縮める) ──
+    localExposureOn: z.boolean().optional().describe("ローカル露出。懐中電灯が近くの壁を照らして白飛びする / 暗がりが潰れる、を局所的に抑える。OFF(既定)かコントラスト・ディテールが全部 1 ならパスごと走らず絵は不変。"),
+    leHighlightContrast: z.number().optional().describe("明るい側のコントラスト(既定 1 = 何もしない)。UE のホラー設定は 0.45。小さいほど明部を中間灰(0.18)へ寄せる。"),
+    leShadowContrast: z.number().optional().describe("暗い側のコントラスト(既定 1)。小さいほど暗部が持ち上がる。UE のホラー設定は 1.0。"),
+    leDetailStrength: z.number().optional().describe("細部(周囲の明るさからの差)の強さ(既定 1)。>1 で細部を強調。"),
+    leBlurredLumBlend: z.number().optional().describe("周囲の明るさ = lerp(バイラテラルグリッド, ぼかした縮小輝度, この値)(既定 0.6)。0 でエッジ保存優先、1 でなめらか。"),
+    leMiddleGreyBias: z.number().optional().describe("中間灰の位置の補正[EV](既定 0)。境目は log2(0.18)+この値。+ にすると『暗い側』の範囲が広がる。"),
     // ── 3D LUT カラーグレーディング(トーンマップ後の LDR に適用) ──
     lutOn: z.boolean().optional().describe("3D LUT を有効化。"),
     lutPath: z.string().optional().describe("LUT 画像の assets 相対パス(ストリップ形式 N*N x N。例 1024x32)。"),
@@ -144,7 +151,7 @@ reg(
 reg(
   "dx12_get_ssao",
   "SSAO設定取得",
-  "現在のシーンの SSAO(スクリーンスペース環境遮蔽)設定を返す。{enabled, radius, bias, intensity, power, sampleCount, blur}。★正射カメラ(俯瞰パズル等)では SSAO は自動無効化される(エンジン側の既知の制約)。",
+  "現在のシーンの SSAO(スクリーンスペース環境遮蔽)設定を返す。{enabled, radius, bias, intensity, power, sampleCount, blur, multiBounce}。★正射カメラ(俯瞰パズル等)では SSAO は自動無効化される(エンジン側の既知の制約)。",
   {},
   { readOnlyHint: true },
   () => run(() => engine.call("get_ssao", {})),
@@ -153,7 +160,7 @@ reg(
 reg(
   "dx12_set_ssao",
   "SSAO設定変更",
-  "SSAO のフィールドを指定分だけ更新する(未指定は現状維持)。radius=ワールド空間半径, bias=自己遮蔽バイアス, intensity=遮蔽の強さ, power=コントラスト(pow指数), sampleCount=8か16, blur=4x4ボックスブラーの有無。",
+  "SSAO のフィールドを指定分だけ更新する(未指定は現状維持)。radius=ワールド空間半径, bias=自己遮蔽バイアス, intensity=遮蔽の強さ, power=コントラスト(pow指数), sampleCount=8か16, blur=4x4ボックスブラーの有無, multiBounce=多重反射の補正(明るい面で AO が黒く沈むのを抑える)。",
   {
     enabled: z.boolean().optional(),
     radius: z.number().optional(),
@@ -162,6 +169,7 @@ reg(
     power: z.number().optional(),
     sampleCount: z.number().int().optional().describe("8 か 16。"),
     blur: z.boolean().optional(),
+    multiBounce: z.boolean().optional().describe("多重反射の補正(既定はエンジン側)。"),
   },
   { idempotentHint: true },
   (a) => run(() => applyAndVerify("set_ssao", "get_ssao", a)),
@@ -356,6 +364,14 @@ reg(
     steps: z.number().int().optional().describe("4〜32。既定 16。"),
     maxDistance: z.number().optional().describe("この距離(m)からフェード開始。"),
     fadeDistance: z.number().optional().describe("フェードにかける距離(m)。"),
+    localLights: z.boolean().optional().describe("影付きのスポット / ポイント(影スロットを持つ灯の先頭 3 灯)にもコンタクトシャドウを掛ける。既定 false。enabled(太陽)とは独立で、どちらかが true なら走る。"),
+    localRayLength: z.number().optional().describe("ローカル光のレイ長(m)。光源方向へ辿る長さ。既定 0.3。"),
+    mode: z.number().int().optional().describe("0=従来のレイマーチ / 1=波面方式(LS-03)。0..1 にクランプ。"),
+    ssSamples: z.number().int().optional().describe("波面方式のサンプル数。8..256。"),
+    surfaceThickness: z.number().optional().describe("波面方式の表面の厚み(m)。0.0001..0.5。"),
+    bilinearThreshold: z.number().optional().describe("波面方式のバイリニア閾値。0..1。"),
+    shadowContrast: z.number().optional().describe("波面方式の影のコントラスト。0..32。"),
+    ignoreEdgePixels: z.boolean().optional().describe("波面方式で画面端の画素を無視するか。"),
   },
   { idempotentHint: true },
   (a) => run(() => applyAndVerify("set_contact_shadow", "get_contact_shadow", a)),
@@ -421,6 +437,15 @@ reg(
       "ブロッカー探索の半径(シャドウマップのテクセル数)。1..64 にクランプ。小さすぎると遠くの影が硬いまま。"),
     temporalDither: z.boolean().optional().describe(
       "サンプル位置をフレームごとに回してバンディングを散らす。★TAA 有効時のみ効く(無効だとチラつくだけなのでエンジンが自動で切る)。"),
+    // W1-C6: Epic の太陽影(シーン JSON には保存しない)。説明は最小限(旧ツールの tools/list を太らせない)。
+    epicDynamicCsm: z.boolean().optional().describe("Epic の動的 CSM(2048 D16 x3)。"),
+    pancaking: z.boolean().optional().describe("影の深度クリップを切る(pancaking)。"),
+    gatherPcss: z.boolean().optional().describe("Gather PCSS(V2 のみ)。"),
+    cascadeDitherBlend: z.boolean().optional().describe("カスケードの継ぎ目をディザで混ぜる。"),
+    receiverNormalOffsetBase: z.number().optional().describe("受光側の法線オフセット 0..4(V2)。"),
+    receiverNormalOffsetSlope: z.number().optional().describe("同・傾き係数 0..4(V2)。"),
+    casterBiasScaleV2: z.number().optional().describe("V2 の投影側バイアス倍率 0.05..1。"),
+    gatherFilterTaps: z.number().int().optional().describe("Gather PCSS のタップ数 8..32。"),
   },
   { idempotentHint: true },
   (a) => run(() => applyAndVerify("set_shadow_pcss", "get_shadow_pcss", a)),
@@ -531,6 +556,8 @@ reg(
       + "太陽の円盤をジッタした 1px 1 レイの生の影を、速度で再投影した履歴(最大 32 フレーム)と平滑化する。"
       + "★false で完全に従来経路(R8 へ直接トレース、TAA だけが平均)に戻る=ビット一致。"
       + "★G-Buffer と速度が書かれないフレームは自動で従来経路。GPU 時間は dx12_perf_stats の gpuPassMs.rtShadowDenoise。"),
+    shadowDenoiseV2: z.boolean().optional().describe(
+      "RT 影のデノイザ V2(hitT を渡す .cso)を使うか。shadowDenoise が true のときだけ意味を持つ。"),
     aoEnabled: z.boolean().optional().describe(
       "RT-AO を使うか(既定 false)。ON の間は SSAO 枠(t8)を RT-AO が埋める。"),
     aoRadius: z.number().optional().describe("半球レイの長さ(m)。0.01..100 にクランプ。既定 1。"),
@@ -682,6 +709,16 @@ reg(
     temporalBlend: z.number().optional().describe("現フレームの比率(0.01..1)。既定 0.08。小さいほど滑らかだがゴーストが増える。"),
     extendBeyondRange: z.boolean().optional().describe("distance より遠方を解析的な指数フォグで延長する。既定 true。切ると遠景に『フォグが止まる帯』が出る。"),
     debugMode: z.number().int().optional().describe("0=オフ / 1=散乱だけ / 2=透過率だけ / 3=froxel スライスの縞。保存されない検証用。"),
+    // ---- フォグ V2（W2-C7。version=2 のときだけ読まれる） ----
+    version: z.number().int().optional().describe("1=従来 / 2=フォグ V2。既定 1。"),
+    sliceCount: z.number().int().optional().describe("V2 の奥行きの分割数(8..128)。既定 64。"),
+    ambientMode: z.number().int().optional().describe("V2 の環境散乱。0=手動 / 1=空 / 2=空+DDGI。"),
+    cloudShadow: z.boolean().optional().describe("V2: 雲の影を掛ける。"),
+    varianceClip: z.boolean().optional().describe("V2: 時間再投影の分散クリップ。"),
+    stbnJitter: z.boolean().optional().describe("V2: STBN のジッタ。"),
+    godRaysAuto: z.boolean().optional().describe("V2: ゴッドレイを自動で足す。"),
+    composeOrderV2: z.boolean().optional().describe("V2: 合成順 V2。"),
+    dropletDiameterUm: z.number().optional().describe("V2: 位相関数の水滴径 [µm](1..100)。既定 20。"),
   },
   { idempotentHint: true },
   (a) => run(() => applyAndVerify("set_volumetric_fog", "get_volumetric_fog", a)),

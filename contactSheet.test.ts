@@ -161,4 +161,31 @@ console.log("\n[9-11] frameDiffs（ちらつき・ポップの当たり付け）
   pass("diffThreshold 以下の差は無視 / 画像 0 枚は理由つきで throw");
 }
 
+console.log("[patch] 28px のパッチに揃える格子(DN1)");
+{
+  const imgs = [0, 1, 2, 3].map((i) => solid(192, 108, [40 + i * 50, 90, 160]));
+  const std = buildContactSheet(imgs, { patch: 28, columns: 2, sheetWidth: 1568, sheetHeight: 868, gap: 4, names: ["a", "b", "c", "d"], label: false });
+  const g = std.patchGrid!;
+  assert.equal(g.width, 1568); assert.equal(g.height, 868);
+  assert.equal(g.patchesX, 56); assert.equal(g.patchesY, 31);
+  assert.equal(g.tokens, 1736, "56x31 パッチ = 1,736 トークン(1,800 以下)");
+  const sheet = PNG.sync.read(std.sheetPng);
+  assert.equal(sheet.width, 1568); assert.equal(sheet.height, 868);
+  // タイルの原点は 28 の倍数（行 0 は 15 パッチ = 420、行 1 は 16 パッチ。列は 28 パッチ = 784 ずつ）。
+  const px = (x: number, y: number) => [...sheet.data.subarray((y * sheet.width + x) * 4, (y * sheet.width + x) * 4 + 3)];
+  assert.deepEqual(px(784 + 100, 200), [90, 90, 160], "2 列目のタイルは 784(=28x28) から");
+  assert.deepEqual(px(100, 420 + 200), [140, 90, 160], "2 行目のタイルは 420(=15x28) から");
+  assert.deepEqual(px(783, 200), [24, 24, 28], "タイルの右に区切り(gap)が残る");
+  assert.equal(std.columns, 2); assert.equal(std.rows, 2);
+  const high = buildContactSheet(imgs, { patch: 28, columns: 2, sheetWidth: 2576, sheetHeight: 1456 });
+  assert.equal(high.patchGrid!.tokens, 92 * 52);
+  const one = buildContactSheet([imgs[0]], { patch: 28, columns: 1, tileWidth: 192 });
+  assert.equal(one.patchGrid!.width % 28, 0); assert.equal(one.patchGrid!.height % 28, 0);
+  // patch を指定しなければ従来のまま(patchGrid が無い・大きさは従来の式)
+  const old = buildContactSheet(imgs, { columns: 2, tileWidth: 96, gap: 4 });
+  assert.equal(old.patchGrid, undefined);
+  assert.equal(PNG.sync.read(old.sheetPng).width, 2 * 96 + 3 * 4);
+  pass("patch 指定: シートが 28 の倍数(1568x868 = 56x31)・タイルの原点も 28 の倍数・従来の呼び出しは不変");
+}
+
 console.log(`\nOK: contactSheet テスト ${passed} 項目すべて通過`);

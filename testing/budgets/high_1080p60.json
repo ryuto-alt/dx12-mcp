@@ -1,0 +1,985 @@
+{
+  "_generated": "tools/gen_budgets.mjs が budgets/quality_presets.json から生成。手で編集しない",
+  "preset": "high_1080p60",
+  "label": "High",
+  "targetFps": 60,
+  "output": [
+    1920,
+    1080
+  ],
+  "p95Ms": 15.5,
+  "p99Ms": 16.6,
+  "columns": {
+    "dlss": {
+      "gate": "gate",
+      "renderScale": 0.6667,
+      "totalMs": 14.3,
+      "rows": [
+        {
+          "id": "DepthPrepass",
+          "ms": 0.5,
+          "leaves": [
+            "depthPrepass"
+          ],
+          "degrade": "PDO を OFF にする",
+          "owner": "既存、MH-13",
+          "leavesPending": false
+        },
+        {
+          "id": "ClusterCull",
+          "ms": 0.2,
+          "leaves": [
+            "hiZ",
+            "clusterCull",
+            "vgCull"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "既存",
+          "leavesPending": false
+        },
+        {
+          "id": "Raytracing",
+          "ms": 0.25,
+          "leaves": [
+            "raytracing"
+          ],
+          "degrade": "refit を 2 フレームに 1 回にする",
+          "owner": "LS-10、AS-10",
+          "leavesPending": false
+        },
+        {
+          "id": "Skinning",
+          "ms": 0.2,
+          "leaves": [
+            "skinning"
+          ],
+          "degrade": "遠くの敵は 30Hz",
+          "owner": "AS-9/10",
+          "leavesPending": false
+        },
+        {
+          "id": "MainScene",
+          "ms": 3.6,
+          "leaves": [
+            "mainScene"
+          ],
+          "degrade": "ディテールを距離で切る、LTC を代表点にする、POM を距離で切る",
+          "owner": "既存、MH-6/10/11/13（V2 の基本 3.3 と重い群 0.3 を 1 行にまとめた）",
+          "leavesPending": false
+        },
+        {
+          "id": "Characters",
+          "ms": 0.3,
+          "leaves": [
+            "characters"
+          ],
+          "degrade": "LOD を手前へ",
+          "owner": "AS-9/10",
+          "leavesPending": false
+        },
+        {
+          "id": "ShadowCsm",
+          "ms": 0.45,
+          "leaves": [
+            "shadowCsm"
+          ],
+          "degrade": "3 枚目のカスケードを 2 フレームに 1 回",
+          "owner": "LS-02a、W2-C5（High の 4096 の静的層。案 0.45。p99 は 2 倍以下を C5 で見る）",
+          "leavesPending": false
+        },
+        {
+          "id": "ShadowLocal",
+          "ms": 0.5,
+          "leaves": [
+            "shadowLocal"
+          ],
+          "degrade": "更新するタイルを減らす（動的な物の近くは除く）",
+          "owner": "LS-08",
+          "leavesPending": false
+        },
+        {
+          "id": "RtShadow",
+          "ms": 0,
+          "leaves": [
+            "rtShadow",
+            "rtShadowDenoise"
+          ],
+          "degrade": "なし（High は RT 影を使わない。コスト 0 は葉が記録されないことで判定する。PP §3.5）",
+          "owner": "既存、LS-10（High は対象外）",
+          "leavesPending": false
+        },
+        {
+          "id": "ScreenShadow",
+          "ms": 0.2,
+          "leaves": [
+            "screenShadow"
+          ],
+          "degrade": "太陽だけにする",
+          "owner": "LS-03",
+          "leavesPending": false
+        },
+        {
+          "id": "SsLighting",
+          "ms": 0.55,
+          "leaves": [
+            "ssLighting",
+            "screenSpaceGi"
+          ],
+          "degrade": "スライス 2 本、12 ステップ",
+          "owner": "LS-07（GTAO と SSGI を置き換える）",
+          "leavesPending": false
+        },
+        {
+          "id": "Ddgi",
+          "ms": 0.7,
+          "leaves": [
+            "ddgi"
+          ],
+          "degrade": "更新を減らす",
+          "owner": "既存",
+          "leavesPending": false
+        },
+        {
+          "id": "RtReflect",
+          "ms": 0.2,
+          "leaves": [
+            "rtReflection"
+          ],
+          "degrade": "SSR の最大ステップを半分にする",
+          "owner": "既存（High は RT 反射なし。SSR の枠。SSR の実測は screenSpaceGi の葉に出る）",
+          "leavesPending": false
+        },
+        {
+          "id": "Atmosphere",
+          "ms": 0.25,
+          "leaves": [
+            "atmosphere"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "既存",
+          "leavesPending": false
+        },
+        {
+          "id": "Clouds",
+          "ms": 0.75,
+          "leaves": [
+            "clouds",
+            "cloudShadow"
+          ],
+          "degrade": "32 ステップにする",
+          "owner": "既存",
+          "leavesPending": false
+        },
+        {
+          "id": "VolumetricFog",
+          "ms": 0.6,
+          "leaves": [
+            "volFog",
+            "godRays"
+          ],
+          "degrade": "64 スライスにする",
+          "owner": "LS-05、W2-C7（High は 96 スライス）",
+          "leavesPending": false
+        },
+        {
+          "id": "Water",
+          "ms": 0.35,
+          "leaves": [
+            "water"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "既存",
+          "leavesPending": false
+        },
+        {
+          "id": "Foliage",
+          "ms": 0.9,
+          "leaves": [
+            "foliage"
+          ],
+          "degrade": "密度 0.6、インポスターの距離を手前へ",
+          "owner": "AS-12",
+          "leavesPending": false
+        },
+        {
+          "id": "Transparent",
+          "ms": 0.3,
+          "leaves": [
+            "transparent"
+          ],
+          "degrade": "屈折を OFF にする",
+          "owner": "MH-7",
+          "leavesPending": false
+        },
+        {
+          "id": "Decals",
+          "ms": 0.1,
+          "leaves": [
+            "decals"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "既存、VFX-12",
+          "leavesPending": false
+        },
+        {
+          "id": "Capsule",
+          "ms": 0.15,
+          "leaves": [
+            "capsule"
+          ],
+          "degrade": "体数を減らす",
+          "owner": "LS-16（GpuTimer のスコープ未作成）",
+          "leavesPending": false
+        },
+        {
+          "id": "Reactive",
+          "ms": 0.1,
+          "leaves": [
+            "reactive"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "PI-03",
+          "leavesPending": false
+        },
+        {
+          "id": "Bloom",
+          "ms": 0.3,
+          "leaves": [
+            "bloom",
+            "lensFx"
+          ],
+          "degrade": "ダートを OFF にする",
+          "owner": "PI-05",
+          "leavesPending": false
+        },
+        {
+          "id": "ColorLut",
+          "ms": 0.2,
+          "leaves": [
+            "colorLut",
+            "uber"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "PI-02/10",
+          "leavesPending": false
+        },
+        {
+          "id": "AutoExposure",
+          "ms": 0.15,
+          "leaves": [
+            "autoExposure",
+            "localExposure"
+          ],
+          "degrade": "LE を OFF にする",
+          "owner": "PI-09",
+          "leavesPending": false
+        },
+        {
+          "id": "GameHud",
+          "ms": 0.1,
+          "leaves": [
+            "gameHud"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "GG-6、SC-6ui",
+          "leavesPending": false
+        },
+        {
+          "id": "VfxSim",
+          "ms": 0.5,
+          "leaves": [
+            "vfxSim"
+          ],
+          "degrade": "放出の倍率を 0.75 にする",
+          "owner": "VFX 全体（Sim と Draw の配分は暫定。合計 1.3 が §3.1 の値）",
+          "leavesPending": true
+        },
+        {
+          "id": "VfxDraw",
+          "ms": 0.8,
+          "leaves": [
+            "vfxDraw",
+            "vfxLighting",
+            "vfxShadow"
+          ],
+          "degrade": "放出の倍率を 0.75 にする",
+          "owner": "VFX 全体（Draw＋Lighting＋Shadow＋Lights。半解像度の合成は必須）",
+          "leavesPending": true
+        },
+        {
+          "id": "Upscale",
+          "ms": 1.1,
+          "leaves": [
+            "upscale"
+          ],
+          "degrade": "DLSS の CNN プリセットにする、または Balanced にする",
+          "owner": "PI-07 / PI-03 / PI-10",
+          "leavesPending": false
+        }
+      ]
+    },
+    "taau": {
+      "gate": "gateAfterW2BD",
+      "renderScale": 0.6667,
+      "totalMs": 13.85,
+      "rows": [
+        {
+          "id": "DepthPrepass",
+          "ms": 0.5,
+          "leaves": [
+            "depthPrepass"
+          ],
+          "degrade": "PDO を OFF にする",
+          "owner": "既存、MH-13",
+          "leavesPending": false
+        },
+        {
+          "id": "ClusterCull",
+          "ms": 0.2,
+          "leaves": [
+            "hiZ",
+            "clusterCull",
+            "vgCull"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "既存",
+          "leavesPending": false
+        },
+        {
+          "id": "Raytracing",
+          "ms": 0.25,
+          "leaves": [
+            "raytracing"
+          ],
+          "degrade": "refit を 2 フレームに 1 回にする",
+          "owner": "LS-10、AS-10",
+          "leavesPending": false
+        },
+        {
+          "id": "Skinning",
+          "ms": 0.2,
+          "leaves": [
+            "skinning"
+          ],
+          "degrade": "遠くの敵は 30Hz",
+          "owner": "AS-9/10",
+          "leavesPending": false
+        },
+        {
+          "id": "MainScene",
+          "ms": 3.6,
+          "leaves": [
+            "mainScene"
+          ],
+          "degrade": "ディテールを距離で切る、LTC を代表点にする、POM を距離で切る",
+          "owner": "既存、MH-6/10/11/13（V2 の基本 3.3 と重い群 0.3 を 1 行にまとめた）",
+          "leavesPending": false
+        },
+        {
+          "id": "Characters",
+          "ms": 0.3,
+          "leaves": [
+            "characters"
+          ],
+          "degrade": "LOD を手前へ",
+          "owner": "AS-9/10",
+          "leavesPending": false
+        },
+        {
+          "id": "ShadowCsm",
+          "ms": 0.45,
+          "leaves": [
+            "shadowCsm"
+          ],
+          "degrade": "3 枚目のカスケードを 2 フレームに 1 回",
+          "owner": "LS-02a、W2-C5（High の 4096 の静的層。案 0.45。p99 は 2 倍以下を C5 で見る）",
+          "leavesPending": false
+        },
+        {
+          "id": "ShadowLocal",
+          "ms": 0.5,
+          "leaves": [
+            "shadowLocal"
+          ],
+          "degrade": "更新するタイルを減らす（動的な物の近くは除く）",
+          "owner": "LS-08",
+          "leavesPending": false
+        },
+        {
+          "id": "RtShadow",
+          "ms": 0,
+          "leaves": [
+            "rtShadow",
+            "rtShadowDenoise"
+          ],
+          "degrade": "なし（High は RT 影を使わない。コスト 0 は葉が記録されないことで判定する。PP §3.5）",
+          "owner": "既存、LS-10（High は対象外）",
+          "leavesPending": false
+        },
+        {
+          "id": "ScreenShadow",
+          "ms": 0.2,
+          "leaves": [
+            "screenShadow"
+          ],
+          "degrade": "太陽だけにする",
+          "owner": "LS-03",
+          "leavesPending": false
+        },
+        {
+          "id": "SsLighting",
+          "ms": 0.55,
+          "leaves": [
+            "ssLighting",
+            "screenSpaceGi"
+          ],
+          "degrade": "スライス 2 本、12 ステップ",
+          "owner": "LS-07（GTAO と SSGI を置き換える）",
+          "leavesPending": false
+        },
+        {
+          "id": "Ddgi",
+          "ms": 0.7,
+          "leaves": [
+            "ddgi"
+          ],
+          "degrade": "更新を減らす",
+          "owner": "既存",
+          "leavesPending": false
+        },
+        {
+          "id": "RtReflect",
+          "ms": 0.2,
+          "leaves": [
+            "rtReflection"
+          ],
+          "degrade": "SSR の最大ステップを半分にする",
+          "owner": "既存（High は RT 反射なし。SSR の枠。SSR の実測は screenSpaceGi の葉に出る）",
+          "leavesPending": false
+        },
+        {
+          "id": "Atmosphere",
+          "ms": 0.25,
+          "leaves": [
+            "atmosphere"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "既存",
+          "leavesPending": false
+        },
+        {
+          "id": "Clouds",
+          "ms": 0.75,
+          "leaves": [
+            "clouds",
+            "cloudShadow"
+          ],
+          "degrade": "32 ステップにする",
+          "owner": "既存",
+          "leavesPending": false
+        },
+        {
+          "id": "VolumetricFog",
+          "ms": 0.6,
+          "leaves": [
+            "volFog",
+            "godRays"
+          ],
+          "degrade": "64 スライスにする",
+          "owner": "LS-05、W2-C7（High は 96 スライス）",
+          "leavesPending": false
+        },
+        {
+          "id": "Water",
+          "ms": 0.35,
+          "leaves": [
+            "water"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "既存",
+          "leavesPending": false
+        },
+        {
+          "id": "Foliage",
+          "ms": 0.9,
+          "leaves": [
+            "foliage"
+          ],
+          "degrade": "密度 0.6、インポスターの距離を手前へ",
+          "owner": "AS-12",
+          "leavesPending": false
+        },
+        {
+          "id": "Transparent",
+          "ms": 0.3,
+          "leaves": [
+            "transparent"
+          ],
+          "degrade": "屈折を OFF にする",
+          "owner": "MH-7",
+          "leavesPending": false
+        },
+        {
+          "id": "Decals",
+          "ms": 0.1,
+          "leaves": [
+            "decals"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "既存、VFX-12",
+          "leavesPending": false
+        },
+        {
+          "id": "Capsule",
+          "ms": 0.15,
+          "leaves": [
+            "capsule"
+          ],
+          "degrade": "体数を減らす",
+          "owner": "LS-16（GpuTimer のスコープ未作成）",
+          "leavesPending": false
+        },
+        {
+          "id": "Reactive",
+          "ms": 0.1,
+          "leaves": [
+            "reactive"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "PI-03",
+          "leavesPending": false
+        },
+        {
+          "id": "Bloom",
+          "ms": 0.3,
+          "leaves": [
+            "bloom",
+            "lensFx"
+          ],
+          "degrade": "ダートを OFF にする",
+          "owner": "PI-05",
+          "leavesPending": false
+        },
+        {
+          "id": "ColorLut",
+          "ms": 0.2,
+          "leaves": [
+            "colorLut",
+            "uber"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "PI-02/10",
+          "leavesPending": false
+        },
+        {
+          "id": "AutoExposure",
+          "ms": 0.15,
+          "leaves": [
+            "autoExposure",
+            "localExposure"
+          ],
+          "degrade": "LE を OFF にする",
+          "owner": "PI-09",
+          "leavesPending": false
+        },
+        {
+          "id": "GameHud",
+          "ms": 0.1,
+          "leaves": [
+            "gameHud"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "GG-6、SC-6ui",
+          "leavesPending": false
+        },
+        {
+          "id": "VfxSim",
+          "ms": 0.5,
+          "leaves": [
+            "vfxSim"
+          ],
+          "degrade": "放出の倍率を 0.75 にする",
+          "owner": "VFX 全体（Sim と Draw の配分は暫定。合計 1.3 が §3.1 の値）",
+          "leavesPending": true
+        },
+        {
+          "id": "VfxDraw",
+          "ms": 0.8,
+          "leaves": [
+            "vfxDraw",
+            "vfxLighting",
+            "vfxShadow"
+          ],
+          "degrade": "放出の倍率を 0.75 にする",
+          "owner": "VFX 全体（Draw＋Lighting＋Shadow＋Lights。半解像度の合成は必須）",
+          "leavesPending": true
+        },
+        {
+          "id": "Upscale",
+          "ms": 0.65,
+          "leaves": [
+            "taa",
+            "upscale"
+          ],
+          "degrade": "DLSS の CNN プリセットにする、または Balanced にする",
+          "owner": "PI-07 / PI-03 / PI-10",
+          "leavesPending": false
+        }
+      ]
+    },
+    "taaNative": {
+      "gate": "record",
+      "renderScale": 1,
+      "totalMs": 13.8,
+      "rows": [
+        {
+          "id": "DepthPrepass",
+          "ms": 0.5,
+          "leaves": [
+            "depthPrepass"
+          ],
+          "degrade": "PDO を OFF にする",
+          "owner": "既存、MH-13",
+          "leavesPending": false
+        },
+        {
+          "id": "ClusterCull",
+          "ms": 0.2,
+          "leaves": [
+            "hiZ",
+            "clusterCull",
+            "vgCull"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "既存",
+          "leavesPending": false
+        },
+        {
+          "id": "Raytracing",
+          "ms": 0.25,
+          "leaves": [
+            "raytracing"
+          ],
+          "degrade": "refit を 2 フレームに 1 回にする",
+          "owner": "LS-10、AS-10",
+          "leavesPending": false
+        },
+        {
+          "id": "Skinning",
+          "ms": 0.2,
+          "leaves": [
+            "skinning"
+          ],
+          "degrade": "遠くの敵は 30Hz",
+          "owner": "AS-9/10",
+          "leavesPending": false
+        },
+        {
+          "id": "MainScene",
+          "ms": 3.6,
+          "leaves": [
+            "mainScene"
+          ],
+          "degrade": "ディテールを距離で切る、LTC を代表点にする、POM を距離で切る",
+          "owner": "既存、MH-6/10/11/13（V2 の基本 3.3 と重い群 0.3 を 1 行にまとめた）",
+          "leavesPending": false
+        },
+        {
+          "id": "Characters",
+          "ms": 0.3,
+          "leaves": [
+            "characters"
+          ],
+          "degrade": "LOD を手前へ",
+          "owner": "AS-9/10",
+          "leavesPending": false
+        },
+        {
+          "id": "ShadowCsm",
+          "ms": 0.45,
+          "leaves": [
+            "shadowCsm"
+          ],
+          "degrade": "3 枚目のカスケードを 2 フレームに 1 回",
+          "owner": "LS-02a、W2-C5（High の 4096 の静的層。案 0.45。p99 は 2 倍以下を C5 で見る）",
+          "leavesPending": false
+        },
+        {
+          "id": "ShadowLocal",
+          "ms": 0.5,
+          "leaves": [
+            "shadowLocal"
+          ],
+          "degrade": "更新するタイルを減らす（動的な物の近くは除く）",
+          "owner": "LS-08",
+          "leavesPending": false
+        },
+        {
+          "id": "RtShadow",
+          "ms": 0,
+          "leaves": [
+            "rtShadow",
+            "rtShadowDenoise"
+          ],
+          "degrade": "なし（High は RT 影を使わない。コスト 0 は葉が記録されないことで判定する。PP §3.5）",
+          "owner": "既存、LS-10（High は対象外）",
+          "leavesPending": false
+        },
+        {
+          "id": "ScreenShadow",
+          "ms": 0.2,
+          "leaves": [
+            "screenShadow"
+          ],
+          "degrade": "太陽だけにする",
+          "owner": "LS-03",
+          "leavesPending": false
+        },
+        {
+          "id": "SsLighting",
+          "ms": 0.55,
+          "leaves": [
+            "ssLighting",
+            "screenSpaceGi"
+          ],
+          "degrade": "スライス 2 本、12 ステップ",
+          "owner": "LS-07（GTAO と SSGI を置き換える）",
+          "leavesPending": false
+        },
+        {
+          "id": "Ddgi",
+          "ms": 0.7,
+          "leaves": [
+            "ddgi"
+          ],
+          "degrade": "更新を減らす",
+          "owner": "既存",
+          "leavesPending": false
+        },
+        {
+          "id": "RtReflect",
+          "ms": 0.2,
+          "leaves": [
+            "rtReflection"
+          ],
+          "degrade": "SSR の最大ステップを半分にする",
+          "owner": "既存（High は RT 反射なし。SSR の枠。SSR の実測は screenSpaceGi の葉に出る）",
+          "leavesPending": false
+        },
+        {
+          "id": "Atmosphere",
+          "ms": 0.25,
+          "leaves": [
+            "atmosphere"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "既存",
+          "leavesPending": false
+        },
+        {
+          "id": "Clouds",
+          "ms": 0.75,
+          "leaves": [
+            "clouds",
+            "cloudShadow"
+          ],
+          "degrade": "32 ステップにする",
+          "owner": "既存",
+          "leavesPending": false
+        },
+        {
+          "id": "VolumetricFog",
+          "ms": 0.6,
+          "leaves": [
+            "volFog",
+            "godRays"
+          ],
+          "degrade": "64 スライスにする",
+          "owner": "LS-05、W2-C7（High は 96 スライス）",
+          "leavesPending": false
+        },
+        {
+          "id": "Water",
+          "ms": 0.35,
+          "leaves": [
+            "water"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "既存",
+          "leavesPending": false
+        },
+        {
+          "id": "Foliage",
+          "ms": 0.9,
+          "leaves": [
+            "foliage"
+          ],
+          "degrade": "密度 0.6、インポスターの距離を手前へ",
+          "owner": "AS-12",
+          "leavesPending": false
+        },
+        {
+          "id": "Transparent",
+          "ms": 0.3,
+          "leaves": [
+            "transparent"
+          ],
+          "degrade": "屈折を OFF にする",
+          "owner": "MH-7",
+          "leavesPending": false
+        },
+        {
+          "id": "Decals",
+          "ms": 0.1,
+          "leaves": [
+            "decals"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "既存、VFX-12",
+          "leavesPending": false
+        },
+        {
+          "id": "Capsule",
+          "ms": 0.15,
+          "leaves": [
+            "capsule"
+          ],
+          "degrade": "体数を減らす",
+          "owner": "LS-16（GpuTimer のスコープ未作成）",
+          "leavesPending": false
+        },
+        {
+          "id": "Reactive",
+          "ms": 0.1,
+          "leaves": [
+            "reactive"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "PI-03",
+          "leavesPending": false
+        },
+        {
+          "id": "Bloom",
+          "ms": 0.3,
+          "leaves": [
+            "bloom",
+            "lensFx"
+          ],
+          "degrade": "ダートを OFF にする",
+          "owner": "PI-05",
+          "leavesPending": false
+        },
+        {
+          "id": "ColorLut",
+          "ms": 0.2,
+          "leaves": [
+            "colorLut",
+            "uber"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "PI-02/10",
+          "leavesPending": false
+        },
+        {
+          "id": "AutoExposure",
+          "ms": 0.15,
+          "leaves": [
+            "autoExposure",
+            "localExposure"
+          ],
+          "degrade": "LE を OFF にする",
+          "owner": "PI-09",
+          "leavesPending": false
+        },
+        {
+          "id": "GameHud",
+          "ms": 0.1,
+          "leaves": [
+            "gameHud"
+          ],
+          "degrade": "なし（縮退しない）",
+          "owner": "GG-6、SC-6ui",
+          "leavesPending": false
+        },
+        {
+          "id": "VfxSim",
+          "ms": 0.5,
+          "leaves": [
+            "vfxSim"
+          ],
+          "degrade": "放出の倍率を 0.75 にする",
+          "owner": "VFX 全体（Sim と Draw の配分は暫定。合計 1.3 が §3.1 の値）",
+          "leavesPending": true
+        },
+        {
+          "id": "VfxDraw",
+          "ms": 0.8,
+          "leaves": [
+            "vfxDraw",
+            "vfxLighting",
+            "vfxShadow"
+          ],
+          "degrade": "放出の倍率を 0.75 にする",
+          "owner": "VFX 全体（Draw＋Lighting＋Shadow＋Lights。半解像度の合成は必須）",
+          "leavesPending": true
+        },
+        {
+          "id": "Upscale",
+          "ms": 0.6,
+          "leaves": [
+            "taa",
+            "upscale"
+          ],
+          "degrade": "DLSS の CNN プリセットにする、または Balanced にする",
+          "owner": "PI-07 / PI-03 / PI-10",
+          "leavesPending": false
+        }
+      ]
+    }
+  },
+  "vfx": {
+    "emissionMultiplier": 1,
+    "maxParticles": 131072,
+    "peakMs": 2.3,
+    "halfRes": true,
+    "sortMax": 65536,
+    "collision": true,
+    "rows": [
+      {
+        "id": "VfxSim",
+        "ms": 0.5,
+        "leaves": [
+          "vfxSim"
+        ],
+        "leavesPending": true
+      },
+      {
+        "id": "VfxDraw",
+        "ms": 0.8,
+        "leaves": [
+          "vfxDraw",
+          "vfxLighting",
+          "vfxShadow"
+        ],
+        "leavesPending": true
+      }
+    ]
+  },
+  "vram": {
+    "capGb": 6,
+    "marginGb": 0.6,
+    "precheckGb": 6.5
+  },
+  "cpu": {
+    "gameThreadP95Ms": 6,
+    "renderRecordP95Ms": 4,
+    "editorUiP95Ms": 1.5
+  },
+  "editor": {
+    "overlayGpuMs": 0.3,
+    "overlayLeaves": [
+      "editorOverlay"
+    ],
+    "vramGb": 0.1
+  }
+}

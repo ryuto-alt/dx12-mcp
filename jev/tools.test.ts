@@ -138,7 +138,7 @@ class McpStdio {
   stderr = "";
   constructor(port: number, key: string) {
     const env: Record<string, string | undefined> = {
-      ...process.env, DX12_MCP_PORT: String(port), DX12_MCP_HOST: "127.0.0.1", DX12_ASSETS_DIR: "",
+      ...process.env, DX12_MCP_SURFACE: "full", DX12_MCP_PORT: String(port), DX12_MCP_HOST: "127.0.0.1", DX12_ASSETS_DIR: "",
       TYPESAFE_API_KEY: key, JEV_ENDPOINT: JEV_URL, DX12_PROJECT_DIR: "",
     };
     this.proc = spawn(process.execPath, [INDEX_TS], { env: env as any, stdio: ["pipe", "pipe", "pipe"] });

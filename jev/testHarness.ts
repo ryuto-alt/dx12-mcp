@@ -96,7 +96,7 @@ export class McpStdio {
   stderr = "";
   constructor(opts: { enginePort: number; jevUrl: string; key: string; env?: Record<string, string> }) {
     const env: Record<string, string | undefined> = {
-      ...process.env, DX12_MCP_PORT: String(opts.enginePort), DX12_MCP_HOST: "127.0.0.1", DX12_ASSETS_DIR: "",
+      ...process.env, DX12_MCP_SURFACE: "full", DX12_MCP_PORT: String(opts.enginePort), DX12_MCP_HOST: "127.0.0.1", DX12_ASSETS_DIR: "",
       TYPESAFE_API_KEY: opts.key, JEV_ENDPOINT: opts.jevUrl, DX12_PROJECT_DIR: "", ...(opts.env ?? {}),
     };
     this.proc = spawn(process.execPath, [INDEX_TS], { env: env as any, stdio: ["pipe", "pipe", "pipe"] });
