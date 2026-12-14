@@ -1019,7 +1019,13 @@ dx12_lua_step(before:"P=scene:findEntity('Player')", keys:["D"], frames:30, dete
 # → samples:[{frame:10,result:…},{frame:20,…},{frame:30,…}]。キーは終わったら必ず離される
 ```
 
-`eval_lua` と同じく任意の Lua を走らせるので guarded(承認が要る)。core / shell 面では `dx12_call_guarded` から呼ぶ。
+**繰り返し確かめたい振る舞いは `dx12_lua_test` で `tests/*.test.lua` に書いて回す。** エディタを使わず別プロセス（窓なし・GPU なし）で走り、
+`test("名前", function() ... expect(x):toBe(y) end)` と `step(n)` / `seconds(s)` / `spawn(名前, スクリプト, props)` / `emit(イベント)` が使える
+（書き方は docs/SCRIPTING.md「Lua のテスト」、レシピは docs/LUA_COOKBOOK.md）。
+`dx12_lua_test(project:"<フォルダ>")` → 失敗は `cases[].message` に `tests/x.test.lua:行:` 付き。直したらもう一度回す。
+
+`dx12_lua_test` は**ロングテール**のツール（`tools/list` には載せない。ツールの数と説明の量を増やさないため）。`dx12_tool_search(query:"lua test")` で見つけ、
+`dx12_call(name:"dx12_lua_test", args:{project:"<.dx12proj のあるフォルダ>"})` で呼ぶ。`eval_lua` と同じく任意の Lua を走らせるので guarded(承認が要る)として扱う。
 
 **手順が多いならコードモード(`scripts/dx12run.ts`)で 1 回に流す。** 入力・待ち・計測・分岐・繰り返しをスクリプトに書き、
 戻り値(要約)だけを受け取る。途中の結果はコンテキストに入らない。Bash で実行する(エンジンのブリッジは複数クライアント対応なので、

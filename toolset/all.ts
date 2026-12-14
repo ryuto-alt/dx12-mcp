@@ -40,6 +40,8 @@ import "./sequenceCore.ts";
 import "./pathTracer.ts";
 // 仮想ジオメトリ(Nanite 風): dx12_vg_stats / dx12_set_virtual_geometry。legacy 面には出さない。full 面ではパストレーサーの次。
 import "./virtualGeometry.ts";
+// ビルド・パック・ロード画面(dx12_unopak_inspect / dx12_build_verify_output / dx12_loading_screen_*)。legacy 面には出さず、どの面でも tools/list には出さない長尾。
+import "./buildPack.ts";
 // 材質シェーディング設定(マルチスキャッタ): dx12_get_shading / dx12_set_shading。legacy 面には出さない。full 面では仮想ジオメトリの次。
 import "./shading.ts";
 // 品質プリセット(FU-E-40): dx12_get_quality_preset / dx12_set_quality_preset。legacy 面には出さず、どの面でも tools/list には出さない(長尾)。
@@ -48,6 +50,8 @@ import "./qualityPreset.ts";
 import "./gitOps.ts";
 // Lua で仕掛けて N フレーム進めて読む合成ツール(dx12_lua_step)。eval_lua と同じく guarded。legacy 面には出さない。full 面では仮想ジオメトリの次。
 import "./luaStep.ts";
+// Lua のユニットテスト(dx12_lua_test。--lua-test の別プロセスを走らせて結果を整える)。legacy 面には出さない。full 面では lua_step の次。
+import "./luaTest.ts";
 // 書き換えられない正解(dx12_oracle。Q2): 金画像・性能予算・封印台帳。seal だけ guarded。legacy 面には出さない。full 面では lua_step の次。
 import "./oracles.ts";
 // Blender の配置をそのまま置く(dx12_blender_place)。legacy 面には出さない。full 面では oracle の次。

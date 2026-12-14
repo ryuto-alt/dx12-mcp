@@ -12,6 +12,7 @@ genBudgets.test.mjs
 visualKind.test.ts
 perfGate.test.ts
 ciSuite.test.ts
+luaTest.test.ts
 screenshotIblHints.test.ts
 engineE2e.test.ts
 qualityPresetTools.test.ts
@@ -31,4 +32,5 @@ vfxPreviewSolo.test.ts
 # ==== lane-D:p end ====
 # NB-S(lane-g)が足すテスト
 # ==== lane-D:s begin ====
+buildPackTools.test.ts
 # ==== lane-D:s end ====

@@ -196,6 +196,11 @@ export const EXTRA_EXAMPLES: Record<string, { args: Record<string, unknown>; not
     { args: { format: "jpeg", maxEdge: "std", quality: 85 }, note: "見るだけなら JPEG + 長辺 1568px が軽い(返りは image/jpeg。結果に mime / encodedW / encodedH / bytes / scale)。引数なしの旧の呼び出しは原寸 PNG のまま" },
     { args: { format: "jpeg", crop: { x: 0.25, y: 0.25, w: 0.5, h: 0.5 }, maxEdge: "hi" }, note: "画面中央の 1/4 だけ切り出して細部を見る(crop は 0〜1 の比。切り出し → 縮小の順)" }],
   dx12_image_encode: [{ args: { in: ".dx12/shots/sheet.png", out: ".dx12/shots/sheet.jpg", format: "jpeg", maxEdge: "std" }, note: "ディスク上の PNG を JPEG に縮める(長辺 1568px。拡大はしない)。in / out は <project>/.dx12 か一時フォルダの中だけ。撮ってすぐ小さく返すなら screenshot_final に format:\"jpeg\", maxEdge:\"std\" を直接付ける" }],
+  dx12_unopak_inspect: [{ args: { path: "<outputDir>" }, note: "ビルド出力フォルダを渡すと中の game.unopak を検査(integrityOk と jsonTextEntries:0 を確かめる)" }],
+  dx12_build_verify_output: [{ args: { dir: "<outputDir>" }, note: "build_game の outputDir を渡す。想定外のファイルと pak の秘密の一致を確かめる" }],
+  dx12_loading_screen_get: [{ args: {}, note: "assets/loading.json の現在値と検証結果" }],
+  dx12_loading_screen_set: [{ args: { config: { style: "gauge" }, validateOnly: true }, note: "保存せず検証だけ" }],
+  dx12_loading_screen_preview: [{ args: { style: "keyart", durationMs: 2000, width: 1280, height: 720 }, note: "窓を出さずに疑似ロードの画像を撮る" }],
   // Git / GitHub(M-1。長尾。手順は dx12_guide git)
   dx12_git_log: [{ args: { limit: 5 }, note: "新しい順の履歴。path でそのファイルの履歴だけ" }],
   dx12_git_diff: [{ args: { path: "assets/scenes/main.json" }, note: "シーンは意味差分(追加・削除・変更したエンティティと項目)。path 省略で変更ファイル一覧" }],

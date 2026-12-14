@@ -348,6 +348,13 @@ export const SEARCH_HINTS: Record<string, string> = {
   get_frame_latency: "フレーム遅延 入力遅延 レイテンシ waitable swapchain Present 待ち 入力から表示まで 読む",
   set_frame_latency: "フレーム遅延 入力遅延 レイテンシ 切り替え N=2 N=3 waitable swapchain 統計リセット A/B",
   get_rt_stats: "レイトレ 加速構造 メモリ BLAS TLAS コンパクション 圧縮 VRAM 節約 統計",
+  // ビルド・パック・ロード画面(L4/L3 統合)
+  unopak_inspect: "unopak game.unopak pak 検査 中身 パック 整合性 重複除去 圧縮率 JSON が残っていないか 配布物の確認",
+  build_verify_output: "ビルド出力 配布物 検査 想定外のファイル bat settings.json DLL exe game.unopak D3D12 licenses 確認 verify",
+  loading_screen_get: "ロード画面 設定 読む loading.json 現在のスタイル gauge keyart minimal custom",
+  loading_screen_set: "ロード画面 設定 書く 保存 loading.json スタイル変更 ヒント 画像 検証",
+  loading_screen_preview: "ロード画面 プレビュー 見た目 確認 画像 疑似ロード 描画間隔 窓を出さずに",
+  scene_switch_profile: "シーン切替 計測 プロファイル 切替時間 ロード時間 ステージ S0 S6 速くなったか scene switch profile",
 };
 
 // 英語の言い回し(同じ意味の日本語は上の表)。Claude は英語で検索することも多いので、主要なツールに足してある。
@@ -528,4 +535,10 @@ export const SEARCH_HINTS_EN: Record<string, string> = {
   get_frame_latency: "frame latency input latency waitable swapchain present wait input to display read",
   set_frame_latency: "frame latency input latency set switch n=2 n=3 waitable swapchain reset stats a/b",
   get_rt_stats: "raytracing acceleration structure memory blas tlas compaction vram savings stats",
+  unopak_inspect: "unopak game.unopak pak inspect contents integrity dedup compression ratio json text entries shipped build check",
+  build_verify_output: "build output verify shipped folder unexpected files bat settings.json dll exe game.unopak d3d12 licenses check",
+  loading_screen_get: "loading screen get read loading.json config current style gauge keyart minimal custom",
+  loading_screen_set: "loading screen set write save loading.json config style validate tips images",
+  loading_screen_preview: "loading screen preview render images fake load render intervals without window png",
+  scene_switch_profile: "scene switch profile measure switch time load time stages s0 s6 faster scene change benchmark",
 };
