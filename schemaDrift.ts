@@ -167,7 +167,7 @@ function parseParamSpec(spec: string): Record<string, string> {
 }
 
 /**
- * [新世代] ディスパッチ表 McpDefine("a|b", "キー:型,...", DX12E_MCP_HANDLER { ... }) を読む。
+ * [新世代] ディスパッチ表 app.McpDefine("a|b", "キー:型,...", MCP_REG_HANDLER { ... }) を読む。
  * McpDefine が 1 本も無ければ null(呼び出し側が旧世代のパーサへ落ちる)。
  */
 function parseMcpDefineTable(cppSource: string): Map<string, EngineMethod> | null {

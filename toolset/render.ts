@@ -27,7 +27,7 @@ reg(
     // エンジンは以前から tonemapper を受けていたのに、このスキーマに無いせいで MCP から渡せなかった。
     // exposure と並んで dx12_screenshot(シーン RT の CPU トーンマップ)に反映される数少ないノブなので、
     // dx12_look_compare の示唆から実際に触れるようにここへ追加する。
-    tonemapper: z.number().int().optional().describe("トーンマッパー: 0=ACES / 1=AgX / 2=なし(ガンマのみ) / 3=UE Filmic(UE 5 の既定の ACES 系。film* で調整) / 4=線形(トーンマップ無し。1 でクリップ) / 5=Khronos PBR Neutral。3〜5 の出力は sRGB OETF(0〜2 は従来どおり pow(1/2.2))。★exposure と共に dx12_screenshot にも反映される(他のグレーディングは反映されない)。"),
+    tonemapper: z.number().int().optional().describe("トーンマッパー: 0=ACES / 1=AgX / 2=なし(ガンマのみ) / 3=UE Filmic(UE 5 の既定の ACES 系。film* で調整) / 4=線形(トーンマップ無し。1 でクリップ) / 5=Khronos PBR Neutral / 6=AgX 完全版(agxLook で Base/Punchy/Golden) / 7=Uno DRT(drtPeakNits)。3 以上の出力は sRGB OETF(0〜2 は従来どおり pow(1/2.2))。★exposure と共に dx12_screenshot にも反映される(他のグレーディングは反映されない)。"),
     // ── UE Filmic(tonemapper=3)のパラメータ ──
     filmSlope: z.number().optional().describe("UE Filmic の Slope(既定 0.88)。tonemapper=3 のときだけ効く。"),
     filmToe: z.number().optional().describe("UE Filmic の Toe(既定 0.55)。"),
@@ -38,6 +38,28 @@ reg(
     exposureMode: z.number().int().optional().describe("露出モード: 0=従来(exposureOn/exposure の乗算と autoExposureOn。絵は従来と不変) / 1=手動 EV100(係数 = 1/(1.2·2^(ev100−evComp))。マスター enabled が OFF でも効く) / 2=自動(ヒストグラム測光。平均輝度を 18% グレー×2^evComp へ適応。上下限は aeMinEv100/aeMaxEv100)。"),
     ev100: z.number().optional().describe("手動露出の EV100(既定 15 = 晴天 Sunny 16。EV100=15 + 補正 0 が露出 0 の基準)。exposureMode=1 のとき。1 上げると 1 段暗い。"),
     evComp: z.number().optional().describe("露出補正 [EV](+ で明るく)。exposureMode 1/2 の両方に効く。"),
+    // W3-B4 / B5 / B6: グレーディング V2（Combine-LUT）・AgX 完全版 / Uno DRT・物理カメラ。既定値のままなら保存もハッシュもしない。
+    cgV2On: z.boolean().optional().describe("グレーディング V2（白の補正・色温度・ACEScg の ColorCorrect）を Combine-LUT で適用。既定 false（絵は不変）。"),
+    wbMode: z.number().int().optional().describe("0=白の補正 / 1=色温度。6500K・Tint 0 は恒等。"),
+    wbTempK: z.number().optional().describe("色温度 [K] 1500..15000。既定 6500。"),
+    wbTint: z.number().optional().describe("Tint -1..1。＋でマゼンタ側。既定 0。"),
+    ccGlobalSaturation: v3().optional().describe("Global 彩度 RGB（既定 [1,1,1]）。"),
+    ccGlobalContrast: v3().optional().describe("Global コントラスト RGB（既定 [1,1,1]）。"),
+    ccGlobalGamma: v3().optional().describe("Global ガンマ RGB（既定 [1,1,1]）。"),
+    ccGlobalGain: v3().optional().describe("Global ゲイン RGB（既定 [1,1,1]）。"),
+    ccGlobalOffset: v3().optional().describe("Global オフセット RGB（既定 [0,0,0]）。"),
+    ccShadowsSaturation: v3().optional(), ccShadowsContrast: v3().optional(), ccShadowsGamma: v3().optional(),
+    ccShadowsGain: v3().optional(), ccShadowsOffset: v3().optional(),
+    ccMidtonesSaturation: v3().optional(), ccMidtonesContrast: v3().optional(), ccMidtonesGamma: v3().optional(),
+    ccMidtonesGain: v3().optional(), ccMidtonesOffset: v3().optional(),
+    ccHighlightsSaturation: v3().optional(), ccHighlightsContrast: v3().optional(), ccHighlightsGamma: v3().optional(),
+    ccHighlightsGain: v3().optional(), ccHighlightsOffset: v3().optional(),
+    ccShadowsMax: z.number().optional().describe("Shadows の上限輝度。既定 0.09。"),
+    ccHighlightsMin: z.number().optional().describe("Highlights の下限輝度。既定 0.5。"),
+    ccHighlightsMax: z.number().optional().describe("Highlights の上限輝度。既定 1.0。"),
+    agxLook: z.number().int().optional().describe("tonemapper=6（AgX 完全版）のルック: 0=Base / 1=Punchy / 2=Golden。"),
+    drtPeakNits: z.number().optional().describe("tonemapper=7（Uno DRT）のピーク輝度 [nit]。既定 100。"),
+    dofSensorHeightMm: z.number().optional().describe("被写界深度のセンサ高 [mm]。既定 24（35mm 判）。物理カメラが ON のときはそちらが上書きする。"),
     aeMinEv100: z.number().optional().describe("自動露出(exposureMode=2)の EV100 下限(既定 -10)。"),
     aeMaxEv100: z.number().optional().describe("自動露出(exposureMode=2)の EV100 上限(既定 20)。"),
     aeSpeedUp: z.number().optional().describe("シーンが明るくなる方向の適応速度[1/秒]。0 = aeSpeed と同じ。"),
