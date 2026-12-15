@@ -46,6 +46,8 @@ import "./buildPack.ts";
 import "./shading.ts";
 // 品質プリセット(FU-E-40): dx12_get_quality_preset / dx12_set_quality_preset。legacy 面には出さず、どの面でも tools/list には出さない(長尾)。
 import "./qualityPreset.ts";
+// ヒエラルキーのフォルダ解除(dx12_ungroup_folder。作成は dx12_group_entities の folder 引数)。legacy 面には出さず、どの面でも tools/list には出さない(長尾)。
+import "./folders.ts";
 // Git / GitHub の追加ツール(M-1。履歴・差分・ステージ・退避・保存点・LFS・競合・PR・Issue・Actions・リリースの 43 本)。legacy 面には出さず、どの面でも tools/list には出さない(長尾)。
 import "./gitOps.ts";
 // Lua で仕掛けて N フレーム進めて読む合成ツール(dx12_lua_step)。eval_lua と同じく guarded。legacy 面には出さない。full 面では仮想ジオメトリの次。

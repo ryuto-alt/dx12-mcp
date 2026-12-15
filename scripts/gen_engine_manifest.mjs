@@ -151,7 +151,7 @@ function categoryOf(n) {
   if (n.startsWith("transaction_") || n === "undo" || n === "redo" || n.startsWith("debug_human_")) return "undo";
   const table = {
     entity: ["create_entity", "delete_entity", "duplicate_entity", "set_transform", "get_entity", "list_entities",
-      "find_entity", "query_entities", "rename_entity", "set_parent", "group_entities", "select_entity",
+      "find_entity", "query_entities", "rename_entity", "set_parent", "group_entities", "ungroup_folder", "select_entity",
       "get_hierarchy", "get_bounds", "snap_to_ground", "set_component", "remove_component", "describe_components",
       "spawn_model", "spawn_prefab", "create_prefab"],
     scene: ["get_scene_settings", "set_scene_settings", "save_scene", "open_scene", "new_scene", "list_scenes"],

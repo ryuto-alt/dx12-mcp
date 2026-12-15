@@ -247,6 +247,7 @@ export const EXTRA_EXAMPLES: Record<string, { args: Record<string, unknown>; not
   dx12_gh_release_create: [{ args: { tag: "v0.0.0", title: "題", draft: true }, note: "公開される(人の承認)。まず draft:true" }],
   dx12_get_device_caps: [{ args: {}, note: "GPU の機能(Agility・SM6.9・Enhanced Barriers・DXR・SER・OMM など)を読む。読み取り専用。経路は切り替わらない" }],
   dx12_get_upscaler: [{ args: {}, note: "mode と effective が違えばフォールバック中。理由は dlss.fallbackReason" }],
+  dx12_ungroup_folder: [{ args: { folder: "Walls_R" }, note: "フォルダを 1 段解除。中身は 1 つ上へ出る(ワールド位置は不変・1 回の Undo)。フォルダは dx12_group_entities の folder 引数で作る" }],
   dx12_get_quality_preset: [{ args: {}, note: "現在のプリセット。high/epic/cinematic は hasBudget:true で予算(目標 fps・p95/p99・VFX)付き。low/medium は hasBudget:false で予算なし。applied:false は C7 まで絵に未反映の意味" }],
   dx12_set_quality_preset: [{ args: { preset: "epic" }, note: "プリセット名は小文字。影・GI・反射・アップスケーラ・VFX 倍率へ反映する(C7。applied:true、Editor では Undo 1 回分)。DXR / DLSS が無い環境の縮退は結果の plan に出る。性能測定の前に合わせる" }],
   dx12_new_scene: [{ args: { profile: "classic" }, note: "profile は epic(既定。Epic のルック) | classic(従来の見た目)。ゴールデンや旧シーンと比べるときは classic を固定する" }],

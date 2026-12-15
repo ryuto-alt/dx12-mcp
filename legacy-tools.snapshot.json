@@ -1,7 +1,7 @@
 {
  "_doc": "旧 220 ツールの tools/list を固定したスナップショット(scripts/gen_legacy_snapshot.mjs で生成/--check で検査)。sha256 は M0 時点の tools/list の 1 ツール分の JSON.stringify(legacy モードと完全一致)。semSha256 は outputSchema と M3 が足した destructiveHint を外した『意味的な同一性』のハッシュ(full / core 面の旧ツールはこちらで比較)。outputSchemaBytes は M3 で削った outputSchema の JSON バイト数。",
  "count": 220,
- "totalBytes": 438850,
+ "totalBytes": 439758,
  "outputSchemaBytesTotal": 61509,
  "tools": [
   {
@@ -385,13 +385,16 @@
   },
   {
    "name": "dx12_group_entities",
-   "sha256": "8294e4a29c44a3c51445231477757445ff52c94e02b2ab908b210618581aab30",
-   "semSha256": "2be589fc89c8b861e481b0e229af99c8da8e7e941de630ab8735136beb284635",
+   "sha256": "e19f827d769b76275a224e401bf3e1b20f6bef6980cfd4eb2083b9f87705445d",
+   "semSha256": "7bbb074a6b61a1b543ec06238d8ffe0db5099ceb0e10d7c1c202040db7017503",
    "outputSchemaBytes": 303,
    "argKeys": [
     "entities",
     "names",
-    "name"
+    "name",
+    "folder",
+    "parent",
+    "color"
    ],
    "annotations": {
     "title": "グループ化",
