@@ -4,6 +4,11 @@
 // 追加の作法: 新しいツールを足したら、ここに 1 行足して eval/discovery_tasks.json に代表クエリを足す。
 
 export const SEARCH_HINTS: Record<string, string> = {
+  // プレイ記録(エンジンの method。MCP 側の dx12_playlog_* は toolset/playlog.ts)
+  playlog_current: "プレイ記録 記録中 今のセッション 記録は始まっているか playlog current recording session id 保存先 パス",
+  playlog_bookmark: "しおり ブックマーク ここがおかしい メモ 記録に印 スクショ付き playlog bookmark note F8 今の Play に印を付ける",
+  playlog_list: "プレイ記録 一覧 セッション一覧 過去のプレイ 遊んだ記録 playlog list sessions history",
+  playlog_set_status: "プレイ記録 解決済み 破棄 ピン留め 固定 消す セッションの状態 playlog status resolved discarded pinned",
   // 視覚回帰と性能ゲート(MCP-01)
   visual: "視覚回帰 ビジュアルリグレッション ゴールデン golden 基準画像 baseline approve 承認 compare 比較 差分 見た目が変わっていないか FLIP bitExact スクショ比較",
   // 視覚レビュー(MCP-03b / DN1)
@@ -355,11 +360,17 @@ export const SEARCH_HINTS: Record<string, string> = {
   loading_screen_get: "ロード画面 設定 読む loading.json 現在のスタイル gauge keyart minimal custom",
   loading_screen_set: "ロード画面 設定 書く 保存 loading.json スタイル変更 ヒント 画像 検証",
   loading_screen_preview: "ロード画面 プレビュー 見た目 確認 画像 疑似ロード 描画間隔 窓を出さずに",
-  scene_switch_profile: "シーン切替 計測 プロファイル 切替時間 ロード時間 ステージ S0 S6 速くなったか scene switch profile",
+  lua_debug: "Lua デバッガ ブレークポイント ステップ実行 ローカル変数 コールスタック ウォッチ デバッグ",
+  scene_switch_profile: "シーン切替 計測 プロファイル 切替時間ロード時間 ステージ S0 S6 速くなったか scene switch profile",
 };
 
 // 英語の言い回し(同じ意味の日本語は上の表)。Claude は英語で検索することも多いので、主要なツールに足してある。
 export const SEARCH_HINTS_EN: Record<string, string> = {
+  // play session recording (.uno/playlogs)
+  playlog_current: "playlog current recording session id folder is the play recording running stats",
+  playlog_bookmark: "playlog bookmark mark this moment note screenshot state something is wrong here while playing",
+  playlog_list: "playlog list recorded play sessions history of what the human played counts errors bookmarks",
+  playlog_set_status: "playlog set status resolve discard pin unpin delete session raw data keep ledger signatures",
   // Git / GitHub(M-1)
   git_fetch: "git fetch get latest remote changes update remote refs without merging",
   git_log: "git commit history log who changed what when previous commits",
@@ -542,5 +553,6 @@ export const SEARCH_HINTS_EN: Record<string, string> = {
   loading_screen_get: "loading screen get read loading.json config current style gauge keyart minimal custom",
   loading_screen_set: "loading screen set write save loading.json config style validate tips images",
   loading_screen_preview: "loading screen preview render images fake load render intervals without window png",
+  lua_debug: "lua debugger breakpoint step into over out locals call stack watch evaluate debug inspect",
   scene_switch_profile: "scene switch profile measure switch time load time stages s0 s6 faster scene change benchmark",
 };

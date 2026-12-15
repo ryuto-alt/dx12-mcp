@@ -73,3 +73,5 @@ import "./sceneSpec.ts";
 import "./visual.ts";
 // 視覚レビュー(MCP-03b / DN1): dx12_shot_review。legacy 面には出さない長尾ツール(tools/list には出さず dx12_call で使う)。
 import "./review.ts";
+// プレイ記録(D2): dx12_playlog_list / digest / window / shot / issues / resolve / discard / bookmark / to_playtest。legacy 面には出さず、どの面でも tools/list には出さない長尾。中身は ../playlog/。
+import "./playlog.ts";

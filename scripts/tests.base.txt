@@ -62,5 +62,7 @@ sceneSpecRepair.test.ts
 sceneSpecStdio.test.ts
 sceneBackups.test.ts
 luaStep.test.ts
+playlog.test.ts
+playlogTools.test.ts
 oracles.test.ts
 dx12run.test.ts

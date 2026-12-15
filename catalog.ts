@@ -170,6 +170,9 @@ export const CONDITIONAL_GUARDED: Record<string, (args: Record<string, unknown>)
   dx12_visual: (a) => a.op === "approve" && a.suite === "golden",
   // 仕様に無いエンティティを消す適用(prune)は削除 = guarded。plan(mode:"plan" / dryRun)は誰でも撃てる。
   dx12_apply_scene_spec: (a) => a.prune === true && a.mode !== "plan" && a.dryRun !== true,
+  // プレイ記録の破棄(toolset/playlog.ts)。resolve は discard が有効(既定)で dryRun でないとき、discard は dryRun でないとき = 生データを消す = guarded。
+  dx12_playlog_resolve: (a) => a.discard !== false && a.dryRun !== true,
+  dx12_playlog_discard: (a) => a.dryRun !== true,
 };
 
 export function effectClassOf(effect: EffectName): EffectClass {
@@ -196,6 +199,10 @@ export const EXTRA_EXAMPLES: Record<string, { args: Record<string, unknown>; not
     { args: { format: "jpeg", maxEdge: "std", quality: 85 }, note: "見るだけなら JPEG + 長辺 1568px が軽い(返りは image/jpeg。結果に mime / encodedW / encodedH / bytes / scale)。引数なしの旧の呼び出しは原寸 PNG のまま" },
     { args: { format: "jpeg", crop: { x: 0.25, y: 0.25, w: 0.5, h: 0.5 }, maxEdge: "hi" }, note: "画面中央の 1/4 だけ切り出して細部を見る(crop は 0〜1 の比。切り出し → 縮小の順)" }],
   dx12_image_encode: [{ args: { in: ".dx12/shots/sheet.png", out: ".dx12/shots/sheet.jpg", format: "jpeg", maxEdge: "std" }, note: "ディスク上の PNG を JPEG に縮める(長辺 1568px。拡大はしない)。in / out は <project>/.dx12 か一時フォルダの中だけ。撮ってすぐ小さく返すなら screenshot_final に format:\"jpeg\", maxEdge:\"std\" を直接付ける" }],
+  dx12_playlog_current: [{ args: {}, note: "記録中のセッション ID・フォルダ・負荷(stats)。記録は Play を押すと自動で始まる(.uno/playlogs/)" }],
+  dx12_playlog_bookmark: [{ args: { note: "ここで扉が開かない", by: "ai" }, note: "Play 中だけ。スクショと周りの状態が付く。MCP からは dx12_playlog_bookmark(TS ツール)が同じことをする" }],
+  dx12_playlog_list: [{ args: { status: "new", limit: 10 }, note: "エンジンが持つセッション一覧(MCP 側の dx12_playlog_list は台帳の件数も返す)" }],
+  dx12_playlog_set_status: [{ args: { sessionId: "20261215-143012-main", status: "reviewing", note: "調査中", pinned: true }, note: "resolved / discarded はフォルダごと消える(pinned と記録中は拒否)。resolved は台帳の署名も resolved にしてから消す。普段は dx12_playlog_resolve を使う" }],
   dx12_unopak_inspect: [{ args: { path: "<outputDir>" }, note: "ビルド出力フォルダを渡すと中の game.unopak を検査(integrityOk と jsonTextEntries:0 を確かめる)" }],
   dx12_build_verify_output: [{ args: { dir: "<outputDir>" }, note: "build_game の outputDir を渡す。想定外のファイルと pak の秘密の一致を確かめる" }],
   dx12_loading_screen_get: [{ args: {}, note: "assets/loading.json の現在値と検証結果" }],
