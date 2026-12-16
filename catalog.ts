@@ -254,6 +254,8 @@ export const EXTRA_EXAMPLES: Record<string, { args: Record<string, unknown>; not
   dx12_gh_release_create: [{ args: { tag: "v0.0.0", title: "題", draft: true }, note: "公開される(人の承認)。まず draft:true" }],
   dx12_get_device_caps: [{ args: {}, note: "GPU の機能(Agility・SM6.9・Enhanced Barriers・DXR・SER・OMM など)を読む。読み取り専用。経路は切り替わらない" }],
   dx12_get_upscaler: [{ args: {}, note: "mode と effective が違えばフォールバック中。理由は dlss.fallbackReason" }],
+  dx12_verify_scene: [{ args: {}, note: "作ったら最後に 1 回。参照切れ・Lua(30 フレーム回す)・物理・カメラを pass/warn/fail + fix で返す。summary.fixFirst から直す" },
+    { args: { player: "Player", goal: "Goal", visual: true }, note: "到達性と真っ黒・真っ白の検査も足す(重い)" }],
   dx12_ungroup_folder: [{ args: { folder: "Walls_R" }, note: "フォルダを 1 段解除。中身は 1 つ上へ出る(ワールド位置は不変・1 回の Undo)。フォルダは dx12_group_entities の folder 引数で作る" }],
   dx12_get_quality_preset: [{ args: {}, note: "現在のプリセット。high/epic/cinematic は hasBudget:true で予算(目標 fps・p95/p99・VFX)付き。low/medium は hasBudget:false で予算なし。applied:false は C7 まで絵に未反映の意味" }],
   dx12_set_quality_preset: [{ args: { preset: "epic" }, note: "プリセット名は小文字。影・GI・反射・アップスケーラ・VFX 倍率へ反映する(C7。applied:true、Editor では Undo 1 回分)。DXR / DLSS が無い環境の縮退は結果の plan に出る。性能測定の前に合わせる" }],
@@ -309,6 +311,34 @@ export const EXTRA_EXAMPLES: Record<string, { args: Record<string, unknown>; not
   dx12_set_splash_style: [{ args: { style: "standard" }, note: "起動画面を従来の絵にする(次の起動から)。既定は rich" }],
   dx12_get_startup_sound_mode: [{ args: {}, note: "起動音のモード(full / always / off)を読む" }],
   dx12_set_startup_sound_mode: [{ args: { mode: "off" }, note: "起動音を鳴らさない(次の起動から。デバイスも開かない)" }],
+  // v3.6.0 / v3.7.0: 統合で足した method の例(マニフェストの作り直しの前でも、ここで例を持つ)
+  dx12_get_physical_camera: [{ args: { name: "Main Camera" }, note: "物理カメラの値と EV100・垂直画角を読む。読み取り専用" }],
+  dx12_set_physical_camera: [{ args: { name: "Main Camera", enabled: true }, note: "物理カメラを有効にする。未指定の欄は現状維持。enabled:false(既定)は描画に影響しない" }],
+  dx12_find_asset_users: [{ args: { path: "textures/brick.png" }, note: "assets からの相対パス。使っているシーン・プレハブ・マテリアルとエンティティ名を返す。削除や改名の前の影響確認に使う" }],
+  dx12_list_unused_assets: [{ args: { limit: 100, includeMaybe: true }, note: "どこからも参照されていないアセットを種類別・大きい順に返す。読み取り専用" }],
+  dx12_play_changes: [
+    { args: { action: "list" }, note: "Stop のあとに残っている Play 中の変更の候補を読む" },
+    { args: { action: "apply", indices: [0, 1] }, note: "選んだ変更を編集シーンへ反映する(Undo 1 回で戻せる)。dryRun:true で試せる" },
+  ],
+  dx12_physics_layers: [
+    { args: { op: "get" }, note: "32 レイヤーの名前と衝突の表を読む" },
+    { args: { op: "set", collide: [[3, 4, false]], dryRun: true }, note: "レイヤー 3 と 4 を当たらなくする。dryRun は保存しない" },
+  ],
+  dx12_physics_query: [
+    { args: { op: "ray", origin: [0, 5, 0], direction: [0, -1, 0], maxDistance: 20 }, note: "レイを 1 本撃つ。mask / ignore で対象を絞れる" },
+    { args: { op: "sphere", origin: [0, 1, 0], direction: [0, 0, 1], radius: 0.5, maxDistance: 5 }, note: "球を飛ばして最初の当たりを返す" },
+  ],
+  dx12_set_entity_layer: [{ args: { name: "Bullet", layer: "Projectile", dryRun: true }, note: "RigidBody / CharacterController のレイヤーを付け替える。Undo 可" }],
+  dx12_game_state: [
+    { args: { op: "get", path: "score" }, note: "game.state の値を読む(Play 中)" },
+    { args: { op: "set", path: "score", value: 10 }, note: "game.state に値を書く" },
+    { args: { op: "list_slots" }, note: "セーブスロットの一覧" },
+  ],
+  dx12_verify_scene: [{ args: {}, note: "シーンの静的な検査(参照切れなど)。読み取り専用" }],
+  dx12_input_actions: [
+    { args: { op: "list" }, note: "入力アクションの割り当てと軸の一覧を読む" },
+    { args: { op: "set", action: "jump", bindings: ["KEY_SPACE", "PAD_A"], dryRun: true }, note: "キーとパッドを混ぜて割り当てる。dryRun は保存しない" },
+  ],
   // W2-NB-B4: TAA v2 / TAAU(BD-B2・BD-B7)。マニフェストの作り直し(統合役)の前でも、ここで例を持つ
   dx12_get_taa_v2: [{ args: {}, note: "TAA v2 の設定(quality・reactive*・rcas*・taauScale ほか)を読む。quality:0 は従来の TAA のまま(1 命令も変えない)。読み取り専用" }],
   dx12_set_taa_v2: [
@@ -518,7 +548,7 @@ export function buildCatalog(
       timeoutMs: mf?.timeoutMs,
       idempotent: mf?.idempotent ?? (t.annotations?.idempotentHint === true ? true : undefined),
       deferred: mf?.deferred,
-      dryRun: mf?.dryRun === "native" ? "native" : mf?.dryRun === "preview" ? "preview" : "static",
+      dryRun: mf?.dryRun === "native" ? "native" : mf?.dryRun === "preview" || mf?.dryRun === "rollback" ? "preview" : "static",
       ...(mf?.journal ? { journal: true } : {}),
       next: [...(mf?.next ?? []), ...(EXTRA_NEXT[t.name] ?? [])],
       examples: mf?.examples?.length ? mf.examples : t.examples?.length ? t.examples : EXTRA_EXAMPLES[t.name] ?? [],
@@ -552,7 +582,7 @@ export function buildCatalog(
         timeoutMs: mf.timeoutMs,
         idempotent: mf.idempotent,
         deferred: mf.deferred,
-        dryRun: mf.dryRun === "native" ? "native" : mf.dryRun === "preview" ? "preview" : "static",
+        dryRun: mf.dryRun === "native" ? "native" : mf.dryRun === "preview" || mf.dryRun === "rollback" ? "preview" : "static",   // rollback(V2)もエンジンが答える
         ...(mf.journal ? { journal: true } : {}),
         next: mf.next ?? [],
         examples: mf.examples?.length ? mf.examples : EXTRA_EXAMPLES["dx12_" + mf.name] ?? [],

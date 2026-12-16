@@ -8,7 +8,7 @@ export const INSTRUCTIONS = `DX12 自作エンジン(Uno Engine)のエディタ�
 ■ ツールの探し方: dx12_tool_search {query} で日本語/英語の自然文検索 → dx12_tool_describe {name} で引数・副作用・例を確認 → dx12_call {name, args} で実行。旧ツール名(dx12_set_ssao 等)もエンジンの method 名もそのまま渡せる。
 ■ 実行前の確認: dx12_call {dryRun:true} は実行せず、対象・件数・破壊性・書くファイルを返す。guarded(git push・gh書込/eval_lua/delete_asset/build_game 等)は confirm:true が要る。Git は dx12_guide git。人の確認を取ってから撃つ。write 系は idempotency_key を付けると再送しても二重実行しない(省略しても自動採番)。
 ■ エラー: {error_code, error, cause, fix, didYouMean, validValues} を読み、fix[0](tool+args)をそのまま dx12_call へ渡して撃ち直す。同じ呼び出しの繰り返しは無意味。retryable:false は原因を直す。
-■ 作る: 1 体ずつ並べず、まとまった配置は dx12_apply_scene_spec(仕様 JSON。差分適用・自動検証・失敗は specPatch で返る)/ dx12_scatter / dx12_batch を使う。動きの確認は dx12_lua_step(仕掛け→進める→読むを 1 回で)。区切りで dx12_quality_gate。
+■ 作る: 1 体ずつ並べず、まとまった配置は dx12_apply_scene_spec(仕様 JSON。差分適用・自動検証)/ dx12_scatter / dx12_batch を使う。動きの確認は dx12_lua_step(仕掛け→進める→読むを 1 回で)。作ったら dx12_verify_scene、区切りで dx12_quality_gate。
 ■ エディタ操作: まず dx12_editor_command(コマンド表を id で実行。窓の開閉・Undo・作成・ビュー。list で id を引く)と dx12_editor_state(選択・モーダル・Play・未保存)。ウィジェットの値欄などだけ dx12_imgui_*(仮想入力)。削除・保存の上書きなど guarded なコマンドは E_GUARDED の fix に従う。
 ■ 最重要ルール(人の PC 操作を奪わない): 実マウス/実キーボード/前面化/computer-use/SendInput は使わない。エンジンは --background で起動し、UI は dx12_imgui_*(仮想入力)だけで操作する。dx12_mouse_move / dx12_key_press / dx12_ui_click は Play 中のゲーム入力用で、エディタの操作には使わない。
 ■ 保存: 人の未保存で自動保存は停止(dx12_guide autosave)。シーン JSON を外部で書く前は dx12_ping で sceneDirty:false を確認し、書いたら即 dx12_open_scene。

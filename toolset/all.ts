@@ -75,3 +75,5 @@ import "./visual.ts";
 import "./review.ts";
 // プレイ記録(D2): dx12_playlog_list / digest / window / shot / issues / resolve / discard / bookmark / to_playtest。legacy 面には出さず、どの面でも tools/list には出さない長尾。中身は ../playlog/。
 import "./playlog.ts";
+// verify_scene(V3): dx12_verify_scene。静的検査(エンジンの verify_scene)+ 数フレームの Lua エラー + 到達性 + 見た目。legacy 面には出さず、どの面でも tools/list には出さない長尾。中身は ../verifySceneCore.ts。
+import "./verifyScene.ts";

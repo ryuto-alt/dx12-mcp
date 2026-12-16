@@ -194,6 +194,19 @@ dx12_save_scene()
 
 ---
 
+## ★ 作ったら最後に `dx12_verify_scene`
+
+シーンを作り終えたら 1 回撃つ。参照切れ・Lua の読み込みと実行時エラー(30 フレーム回す)・物理(地面なし/初期の重なり/スケール 0)・カメラを
+pass / warn / fail + fix で返す。`summary.fixFirst` から直す。`player` + `goal` で到達性、`visual:true` で真っ黒・真っ白も見る。シーンは変えない(Play したら Stop で戻す)。
+
+```
+dx12_call {name:"dx12_verify_scene", args:{}}                       # → {summary:{ok, fail, warn, fixFirst}, checks:[{id, status, message, fix}], skipped[]}
+dx12_call {name:"dx12_verify_scene", args:{player:"Player", goal:"Goal", visual:true}}
+```
+
+書く前の確認は `dx12_call {dryRun:true}`。対応する書き込み method は `{changes:[{entity, component, field, before, after}], created:[], deleted:[]}` の同じ形で返る
+(`dryRun:"rollback"` の method は実際に実行して差分を撮り、ロールバックする。対応表はマニフェストの `dryRunSupported`。docs/MCP.md §13-4b)。
+
 ## ★ 作業の区切りで品質ゲートを回す — `dx12_quality_gate`
 
 部屋を組み終えた・UI を作った・ステージを直した、の区切りで **1 回だけ** 撃つ。検査を思い出して個別に撃つ必要は無い。
@@ -1140,6 +1153,7 @@ dx12_stop()
 - `physics_query {op:"ray"|"ray_all"|"sphere"|"capsule"|"box"|"overlap_box"|"overlap_sphere", …, mask?:["Enemy","Default"], ignore?:[id|name], all?:bool}`
   … 球 / カプセル / 箱を direction へ動かして最初に当たる相手を返す。`mask` 省略 = IgnoreRaycast 以外の全部。返り値 `{hit, entityId, name, point, normal, distance, fraction, layer, layerName}`。Playing 中のみ意味がある。
 - `physics_layers {op:"get"|"set", names?:{"6":"Wall"}, collide?:[["Projectile","Player",false]], reset?, dryRun?}` … 名前 32 個と衝突行列（`assets/physics_layers.json`）。set は保存まで行う。
+- `input_actions {op:"list"|"set"|"remove", action?, bindings?:["KEY_SPACE","PAD_A",{bind:"PAD_RT",threshold:0.3}], append?, axis?:{neg:[..],pos:[..],axis:"PAD_LX",deadzone?}, index?, dryRun?}` … 入力アクション（割り当て・軸アクション）。set / remove は `input_bindings.json` へ保存まで行う。`dryRun:true` で前後（`before` / `after`）だけ返す。Undo は無い（`before` を返すので戻せる）。
 - `set_entity_layer {name|entity, layer:0..31|"Enemy", dryRun?}` … RigidBody / CharacterController の layer（Undo 可）。`get_physics_state` の `layer` で確かめる。
 - 行列で外した組は物理でも素通りになる。静的同士は常に衝突しない。`triggers` は予約で今は効果なし。
 
@@ -2222,6 +2236,9 @@ AI が「作る側」のとき、テストや採点器を書き換えて通す�
 
 ## Play 中の変更を残す
 `stop` の返り値に `playChanges`（人が Play 中に変えた値の件数）が付く。残すなら `play_changes {action:"list"}` で確認 → `{action:"apply", indices?}`。要らなければ `{action:"discard"}`。Lua や物理が動かした値は対象外。次の Play で候補は破棄される。
+
+## ゲームの状態（game.state）
+シーンをまたぐスコア・進行は Lua の `game.state`（Play 開始で空・Stop で捨てる）。Play 中に中身を見る・書き換えるのは `game_state {op:"get", path?}` / `{op:"set", path?, value}`、ディスクのスロット（`game.saveState`）の一覧は `{op:"list_slots"}`。関数や Entity は入らない（名指しのエラーになる）。接触は `OnContactEnter/Stay/Exit(self, other, contact)`、物理前は `OnFixedUpdate`、全 `OnUpdate` の後は `OnLateUpdate`（定義したスクリプトだけ呼ばれる）。
 
 ## 参照元と未使用アセット
 アセットを消す・改名する前は `find_asset_users {path}` で参照しているファイルとエンティティを確かめる。容量の整理は `list_unused_assets`（class が「未使用」だけが確実。「Lua から参照の可能性」「モデルの付属の可能性」は消さない）。どちらも読み取りだけで、削除はしない。
