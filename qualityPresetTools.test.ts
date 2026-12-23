@@ -1,6 +1,6 @@
 /**
  * 品質プリセットのツール(dx12_get_quality_preset / dx12_set_quality_preset)のテスト(FU-E-40)。エンジン不要(偽エンジン)。
- *   1) tools/list に 2 本が出る・$ref が無い・preset は小文字の enum(5 値)
+ *   1) tools/list に 2 本が出る・$ref が無い・preset は小文字の enum(auto + 5 値)
  *   2) get は引数なしでエンジンの get_quality_preset をそのまま通す
  *   3) set は preset をエンジンへ渡す。大文字・未知の名前は偽エンジンに届く前にスキーマで弾く
  *   4) 例(dx12_tool_describe)と searchHints(dx12_tool_search)から見つかる
@@ -148,6 +148,10 @@ try {
   assert.equal(lo.hasBudget, false);
   assert.equal(lo.targetFps, undefined);
   pass("set は preset をエンジンへ渡す。low は hasBudget:false で予算なし");
+
+  await mcp.callTool("dx12_call", { name: "dx12_set_quality_preset", args: { preset: "auto" } });
+  assert.deepEqual(eng.received.filter((r) => r.method === "set_quality_preset").at(-1)?.params, { preset: "auto" });
+  pass("自動(auto)をエンジンへ渡す");
 
   const before = eng.received.length;
   for (const bad of [{ preset: "Epic" }, { preset: "ultra" }, {}]) {

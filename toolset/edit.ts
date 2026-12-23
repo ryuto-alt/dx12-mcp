@@ -287,6 +287,8 @@ reg(
       drawMoon: z.boolean().optional().describe("夜の月。"),
       sunIlluminance: z.number().optional().describe("大気上端の太陽照度 [lux](既定 128000)。"),
       groundAlbedo: z.array(z.number()).optional().describe("地表アルベド [r,g,b]。"),
+      groundSkyLight: z.boolean().optional().describe("地平線の下の地面に空の光も足す(既定 false。新規シーンは true)。"),
+      groundHaze: z.number().optional().describe("地表の薄い霞の濃さ [1/km]。遠くの地面が地平線の空の色へ溶ける(既定 0 = なし。高さ 70m で 1/e)。aerialPerspective が ON のときだけ効く。"),
       aerialPerspective: z.boolean().optional().describe("遠景の霞(エアリアルパースペクティブ)。"),
       apStartDepth: z.number().optional().describe("霞を掛け始める距離 [m]。"),
       apMaxDistanceKm: z.number().optional().describe("霞の froxel が届く最大距離 [km]。"),

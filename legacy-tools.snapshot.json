@@ -1,7 +1,7 @@
 {
  "_doc": "旧 220 ツールの tools/list を固定したスナップショット(scripts/gen_legacy_snapshot.mjs で生成/--check で検査)。sha256 は M0 時点の tools/list の 1 ツール分の JSON.stringify(legacy モードと完全一致)。semSha256 は outputSchema と M3 が足した destructiveHint を外した『意味的な同一性』のハッシュ(full / core 面の旧ツールはこちらで比較)。outputSchemaBytes は M3 で削った outputSchema の JSON バイト数。",
  "count": 220,
- "totalBytes": 443081,
+ "totalBytes": 446277,
  "outputSchemaBytesTotal": 61509,
  "tools": [
   {
@@ -551,8 +551,8 @@
   },
   {
    "name": "dx12_set_scene_settings",
-   "sha256": "5154afddfde31374fe0b680af8a71a59b5f5b99bdf84ac171aa9c567efafc41f",
-   "semSha256": "403048f689f8424e4e3580e909724d308dfdf430192e099cac5fceae10e86b34",
+   "sha256": "705d91c3c2b59aad168cb1e11470e08f4d042c7a157420e9ce5e769ed300bdbc",
+   "semSha256": "a62a348bcb2d316f99a5988ca865c74542246d86db2989d7e0d4e7e5e027b061",
    "outputSchemaBytes": 303,
    "argKeys": [
     "decalAtlasPath",
@@ -1519,10 +1519,12 @@
   },
   {
    "name": "dx12_get_render_scale",
-   "sha256": "eb67f3406ff5a5768bcfad6349cdd309f8df430321ec6a2d4a11bb57e9543d53",
-   "semSha256": "0a6688717ca7b847d75a06c98d6d558f527e847804430e955f2feb7b68373380",
+   "sha256": "d84f9d8459d0e32e70f775e740d1aeb4491af5cb3ef5f0bd97c9af5bf757b178",
+   "semSha256": "db2f069732c82071822033e8d3271d31cd7b31cbe39329695552ce8ee2be1525",
    "outputSchemaBytes": 303,
-   "argKeys": [],
+   "argKeys": [
+    "drsHistory"
+   ],
    "annotations": {
     "title": "内部解像度スケール取得",
     "openWorldHint": false,
@@ -1531,11 +1533,16 @@
   },
   {
    "name": "dx12_set_render_scale",
-   "sha256": "1893edf6194e2fd4aa30f248f592a57e01d6fec638e227eb3dd0d671c4c7530c",
-   "semSha256": "02b2df726d12072cd89bd725fd5daa22948207711b28ad40ab8d37f82983ccf4",
+   "sha256": "7269fa4be27e2d33f7de0f88cc563e8fd60f72637a64cadd9c74d3073e1e0d61",
+   "semSha256": "50e383cd973d99f501ab1924509413ab50c617a2eff5c4be4dfac1fceaf694b4",
    "outputSchemaBytes": 303,
    "argKeys": [
-    "scale"
+    "scale",
+    "drs",
+    "drsTargetMs",
+    "drsMinScale",
+    "drsMaxScale",
+    "drsForceScale"
    ],
    "annotations": {
     "title": "内部解像度スケール変更",
@@ -1605,8 +1612,8 @@
   },
   {
    "name": "dx12_get_ssgi",
-   "sha256": "bfea780dd8fb57aa5e4ff4ac56eb68d361e34eac2aade039d6796012529032eb",
-   "semSha256": "76ceb32554cbe77e9f9fd5b7853fcbedae8b75e575891ab3a267724e29176335",
+   "sha256": "010b1a965c491d07eec5e2ab40a4f0fb2aaf3458b5b95e937c742cd007fd6766",
+   "semSha256": "a4d985ad05faf0600c8a9f126ecfd578ac5a0d12f9b95115ca3e5f521af499c8",
    "outputSchemaBytes": 303,
    "argKeys": [],
    "annotations": {
@@ -1617,8 +1624,8 @@
   },
   {
    "name": "dx12_set_ssgi",
-   "sha256": "1cea4ae711d32535a3ed42f052f83817c5d5f2eb94d4708fce3fe4bb3cb98618",
-   "semSha256": "65a8196ba7cbed3533b16a65c16f6cdc53eb8e6baef937290ca18ab46f91ae13",
+   "sha256": "12349a3e5d86d6c2b4d86db817ccc341ce99de52db558f02bcd98bffcd69f82d",
+   "semSha256": "d7891961b624533df4108ab4afa2a1b1f5e912fc4524f5630fbbf64e21f6bdd0",
    "outputSchemaBytes": 303,
    "argKeys": [
     "enabled",
@@ -1629,7 +1636,13 @@
     "stepCount",
     "clampValue",
     "feedback",
-    "iblFallback"
+    "iblFallback",
+    "algorithm",
+    "sliceCount",
+    "sliceSteps",
+    "thicknessNear",
+    "thicknessScale",
+    "lvbIntensity"
    ],
    "annotations": {
     "title": "SSGI設定変更",
@@ -1747,8 +1760,8 @@
   },
   {
    "name": "dx12_get_dxr",
-   "sha256": "4de3531dc1de5c6686974867b1bae88fd195a4759b59f0e70a1fa127ccb83022",
-   "semSha256": "76f4d6eccde82d12958ffbcfd6d7e64d64846027f1c6979f0d9df71c8df3267b",
+   "sha256": "94ef67b42cde97f1b95bcbeffc8298002a66abbb12ee02ad7626e73bd3005efd",
+   "semSha256": "f00749e3dc24f61b8051ffc75d1468d4ea8494e4a2a88105fdf59c410ffbaec5",
    "outputSchemaBytes": 303,
    "argKeys": [],
    "annotations": {
@@ -1759,8 +1772,8 @@
   },
   {
    "name": "dx12_set_dxr",
-   "sha256": "2b6b965a442de626969ee0f394df6e2120b7aaae579274a97e0a1dcd2c1285d9",
-   "semSha256": "bc00b10674718d8af8be1f63bec77806df8b9356aba09aab82f7ccfc8a7f20bc",
+   "sha256": "b038f5461b4b24ac29343a97bfe3ef65b43cb4da18669bf0d73f74d803cee19c",
+   "semSha256": "947eff168aefabe655bdba81eb2a811226889bd9b72dd0f5f55947973df20452",
    "outputSchemaBytes": 303,
    "argKeys": [
     "shadowEnabled",
@@ -1801,6 +1814,7 @@
     "reflectionMaxRoughness",
     "reflectionMaxDistance",
     "reflectionHalfRes",
+    "reflectionDenoiseV2",
     "reflectionIntensity"
    ],
    "annotations": {

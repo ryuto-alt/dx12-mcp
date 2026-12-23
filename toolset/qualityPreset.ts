@@ -8,7 +8,7 @@ import { unknownKeyIssues, bodyFromIssues } from "../validate.ts";
 import { envelope } from "../errors.ts";
 
 export const QUALITY_PRESET_TOOLS = ["dx12_get_quality_preset", "dx12_set_quality_preset"];
-export const QUALITY_PRESETS = ["low", "medium", "high", "epic", "cinematic"] as const;
+export const QUALITY_PRESETS = ["auto", "low", "medium", "high", "epic", "cinematic"] as const;
 
 const BUDGET_NOTE =
   "返り値は {preset, label, hasBudget, applied, note} 。hasBudget:true(high / epic / cinematic)のときだけ予算 "
@@ -20,19 +20,19 @@ type Def = { title: string; description: string; shape: Record<string, z.ZodType
 const DEFS: Record<string, Def> = {
   dx12_get_quality_preset: {
     title: "品質プリセット取得", method: "get_quality_preset", shape: {},
-    description: "現在の品質プリセット(low / medium / high / epic / cinematic)を返す。読み取り専用。" + BUDGET_NOTE,
+    description: "現在の品質プリセット(auto / low / medium / high / epic / cinematic)を返す。auto のときは basePreset が段の土台で、auto.tier / auto.reason に段と理由。読み取り専用。" + BUDGET_NOTE,
     annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-    keywords: "品質プリセット 画質 予算 epic high cinematic 目標fps 読む quality preset budget target fps p95 p99 vfx emission",
+    keywords: "品質プリセット 自動 auto GPU 判定 画質 予算 epic high cinematic 目標fps 読む quality preset budget target fps p95 p99 vfx emission",
   },
   dx12_set_quality_preset: {
     title: "品質プリセット変更",
     method: "set_quality_preset",
-    shape: { preset: z.enum(QUALITY_PRESETS).describe("品質プリセット名(小文字)。low | medium | high | epic | cinematic") },
+    shape: { preset: z.enum(QUALITY_PRESETS).describe("品質プリセット名(小文字)。auto = この PC の GPU から自動で選ぶ。auto | low | medium | high | epic | cinematic") },
     description:
-      "品質プリセット(low / medium / high / epic / cinematic)を選ぶ。プリセット名は小文字で渡すこと。" + BUDGET_NOTE
+      "品質プリセット(auto / low / medium / high / epic / cinematic)を選ぶ。auto はこの PC の GPU(名前・VRAM・DXR / DLSS)から段を決め、段ごとの調整を実行時に掛ける(シーンには書かない)。選ばれた段と理由は返り値の auto。プリセット名は小文字で渡すこと。" + BUDGET_NOTE
       + "絵への反映と Undo は後続(C7)で入る(C7 を入れるときはこの説明も直す)。性能を測る前に合わせる用途は dx12_perf_gate が内部で呼ぶ。",
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    keywords: "品質プリセット 画質 切替 epic high cinematic low medium 予算 目標fps quality preset set switch graphics quality budget",
+    keywords: "品質プリセット 自動 auto GPU 判定 画質 切替 epic high cinematic low medium 予算 目標fps quality preset set switch graphics quality budget",
   },
 };
 

@@ -257,8 +257,8 @@ export const EXTRA_EXAMPLES: Record<string, { args: Record<string, unknown>; not
   dx12_verify_scene: [{ args: {}, note: "作ったら最後に 1 回。参照切れ・Lua(30 フレーム回す)・物理・カメラを pass/warn/fail + fix で返す。summary.fixFirst から直す" },
     { args: { player: "Player", goal: "Goal", visual: true }, note: "到達性と真っ黒・真っ白の検査も足す(重い)" }],
   dx12_ungroup_folder: [{ args: { folder: "Walls_R" }, note: "フォルダを 1 段解除。中身は 1 つ上へ出る(ワールド位置は不変・1 回の Undo)。フォルダは dx12_group_entities の folder 引数で作る" }],
-  dx12_get_quality_preset: [{ args: {}, note: "現在のプリセット。high/epic/cinematic は hasBudget:true で予算(目標 fps・p95/p99・VFX)付き。low/medium は hasBudget:false で予算なし。applied:false は C7 まで絵に未反映の意味" }],
-  dx12_set_quality_preset: [{ args: { preset: "epic" }, note: "プリセット名は小文字。影・GI・反射・アップスケーラ・VFX 倍率へ反映する(C7。applied:true、Editor では Undo 1 回分)。DXR / DLSS が無い環境の縮退は結果の plan に出る。性能測定の前に合わせる" }],
+  dx12_get_quality_preset: [{ args: {}, note: "現在のプリセット(自動なら auto、段と理由は結果の auto)。high/epic/cinematic は hasBudget:true で予算(目標 fps・p95/p99・VFX)付き。low/medium は hasBudget:false で予算なし。applied:false は C7 まで絵に未反映の意味" }],
+  dx12_set_quality_preset: [{ args: { preset: "epic" }, note: "プリセット名は小文字。auto で GPU から自動選択。影・GI・反射・アップスケーラ・VFX 倍率へ反映する(C7。applied:true、Editor では Undo 1 回分)。DXR / DLSS が無い環境の縮退は結果の plan に出る。性能測定の前に合わせる" }],
   dx12_new_scene: [{ args: { profile: "classic" }, note: "profile は epic(既定。Epic のルック) | classic(従来の見た目)。ゴールデンや旧シーンと比べるときは classic を固定する" }],
   dx12_vfx_place: [
     { args: { preset: "p_campfire", position: [0, 0, 0] }, note: "UnoFX(.uvfx)のプリセットを置く。Editor 専用・Undo 1 件。旧レシピ版は dx12_vfx_apply" },
