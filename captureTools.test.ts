@@ -284,7 +284,7 @@ await mcp.init();
   // dx12_screenshot_final だけが Q2(校正)の出力形式 / 任意解像度(format, formats, width, height)を持つ。dx12_screenshot(ポスト前)には付けない。
   // W2-NB-A1: 画像の返却の縮小(quality / maxEdge / crop)は両方に付く。source は dx12_screenshot だけ。
   const shrink = ["crop", "maxEdge", "quality"];
-  assert.deepEqual(Object.keys(final.inputSchema?.properties ?? {}).sort(), [...want, ...shrink, "format", "formats", "height", "width"].sort());
+  assert.deepEqual(Object.keys(final.inputSchema?.properties ?? {}).sort(), [...want, ...shrink, "accumulate", "format", "formats", "height", "width"].sort());
   assert.deepEqual(Object.keys(shot.inputSchema?.properties ?? {}).sort(), [...want, ...shrink, "format", "formats", "source"].sort());
   pass("dx12_screenshot / dx12_screenshot_final が {path, deterministic, settleFrames, gizmos} を宣言(final は + format/formats/width/height)");
 

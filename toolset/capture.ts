@@ -134,12 +134,17 @@ regRaw(
       + "★遅延同期(1 フレーム描いてから返る。deterministic:true なら settleFrames ぶん回してから返る)。"
       + "★エディタのパネル込みが欲しいなら dx12_ui_screenshot、中間バッファの可視化は dx12_render_debug。"
       + "★Playing 中はアクティブなゲームカメラの絵になる(= 実際のゲーム画面のポスト後)。",
-    inputSchema: { ...captureParams(), ...finalOnlyParams(), ...shrinkParams() },
+    inputSchema: { ...captureParams(), ...finalOnlyParams(), ...shrinkParams(),
+      accumulate: z.object({
+        samples: z.number().int().min(1).max(256).optional(), shutter: z.number().min(0).max(1).optional(), fps: z.number().min(1).max(1000).optional(),
+        stride: z.number().min(0.05).max(4).optional(), steps: z.number().min(0.25).max(16).optional(), full: z.boolean().optional(), light: z.number().min(0.25).max(4).optional(),
+      }).optional().describe("時間をかけて描く(映像の書き出し用)。samples 枚(既定 16)を、画素の中の位置・立体の歩き出し・エフェクトの時刻(shutter 0..1、既定 0.5)をずらして描き、線形の色で平均する。stride(歩幅の倍率 0.5) / steps(歩数の倍率 2) / full(half も原寸) / light(光の格子の倍率)。同じ設定なら毎回同じ絵。"),
+    },
     annotations: { title: "最終画スクリーンショット(ポスト後)", openWorldHint: false, readOnlyHint: true },
   },
-  async ({ path: outPath, deterministic, settleFrames, gizmos, waitIblRebake, format, formats, width, height, quality, maxEdge, crop }) => {
+  async ({ path: outPath, deterministic, settleFrames, gizmos, waitIblRebake, format, formats, width, height, quality, maxEdge, crop, accumulate }) => {
     try {
-      const shot = await engine.call("screenshot_final", definedOnly({ path: outPath, deterministic, settleFrames, gizmos, waitIblRebake, format, formats, width, height, quality, maxEdge, crop }));
+      const shot = await engine.call("screenshot_final", definedOnly({ path: outPath, deterministic, settleFrames, gizmos, waitIblRebake, format, formats, width, height, quality, maxEdge, crop, accumulate }));
       if (!shot || !shot.path) throw new Error("screenshot_final が path を返さなかった");
       const meta = {
         width: shot.width, height: shot.height,

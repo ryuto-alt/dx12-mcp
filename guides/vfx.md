@@ -7,6 +7,7 @@
 
 ## 置く(Editor モードのみ。Play 中は断られる → `dx12_stop`)
 ```
+dx12_vfx_list {}                                                             # 使える名前・長さ・色・光・当たり・params の意味を 1 回で読む
 dx12_vfx_place {preset:"p_campfire", position:[0,0,0]}                       # プリセット名(engine/vfx2/presets/ の名前)
 dx12_vfx_place {asset:"engine/vfx2/presets/p_torch.uvfx", name:"Torch_1", position:[2,1.5,0]}
 dx12_vfx_place {preset:"p_torch", parentName:"TorchPost_1", position:[0,1.2,0]}  # 親(parent=entityId / parentName)の下に置く
@@ -23,6 +24,8 @@ dx12_vfx_place {preset:"p_torch", parentName:"TorchPost_1", position:[0,1.2,0]} 
 | `p_embers_drift` | 漂う火の粉 |
 | `p_sparks` | 火花 |
 - 一覧は `assets/engine/vfx2/presets/*.uvfx`(アセットブラウザの `.uvfx` もダブルクリックで置ける)。名前が合わないとエラーの `fix` に置ける場所が出る。
+- 斬撃・魔法陣・爆発などの形のあるエフェクトも同じ `preset` で置ける。名前は `dx12_vfx_list`（`name` を渡すと params の値まで）。書式は `docs/VFX_LAYERS.md`。
+- 置いたものは周りを照らす（`VfxComponent.lights`）。古いシーンのものは OFF のまま。
 - 自作は `.uvfx` を assets 配下へ置いて `asset:` で渡す。中身の誤りは読み込み時に場所つきで出る。
 - DN5 で `p_smoke_column`・`p_dust_motes`・`p_snow_blizzard`・`p_rain_heavy`・`p_fireflies`・`p_waterfall_mist`・`p_sparks_weld` が加わる（入ったらこの表へ足す）。`dx12_vfx_place` の `preset` は名前だけでよい。
 
@@ -36,6 +39,12 @@ dx12_vfx_place {preset:"p_torch", parentName:"TorchPost_1", position:[0,1.2,0]} 
 - `sort`: `auto`(alpha は `viewDepth`・加算は `none`) / `viewDepth` / `viewDistance` / `oldestFirst` / `none`。`sortPriority`(0..15)。**加算に `sort` を付けても無駄**（順序が結果に出ない）。`dx12_vfx_stats` の `sortOverflow` が増えたら上限超え。
 - `softMode`: `linear`(従来) / `contrast` / `sphere`(粒子を球とみなす厚み)。`softDistance`(m)・`softContrast`(0.1..16)。
 - `resolution`: `full`(書かない既定) / `half` / `auto`、`velocity`: `{write, alphaMin}`（粒子の速度を TAA へ渡す）。**W2-D3 の統合後に有効**。それまでは未知のキーとして警告つきで無視される。
+
+## ゲームの中で 1 回出す・当たりを受け取る(Lua。Play 中だけ)
+```lua
+fx:spawn{ asset="p_slash_arcane", x=p.x, y=p.y, z=p.z, yaw=90, onEvent=function(hit) log(hit.name, hit.x, hit.y, hit.z, hit.radius) end }
+```
+- 終わったら自動で消える。当たりの時刻と半径は `.uvfx` の `events`(`dx12_vfx_list` の `hits`)。ループするもの(炎)は `life=秒` を付ける。揺れ止めは `screen=false`。
 
 ## 時刻を固定して撮る
 ```

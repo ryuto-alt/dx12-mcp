@@ -271,6 +271,7 @@ export const EXTRA_EXAMPLES: Record<string, { args: Record<string, unknown>; not
     { args: { frozen: true, pinRender: true }, note: "Play 中のシミュと描画の時間依存(TAA ジッタ・大気・粒子の dt)を止める。解除は frozen:false。撮影の前に止めると連続した絵が揃う" },
   ],
   dx12_frame_step: [{ args: { frames: 8 }, note: "止めたまま固定 dt で 8 フレーム進め、また止めてから応答する(凍結していなければ自動で凍結)。最大 600。静止した連続フレームを撮る用" }],
+  dx12_vfx_list: [{ args: {}, note: "使える .uvfx の全部。duration(秒。0=終わりなし)・layers の色・lights・hits(当たりの時刻と半径)・screen(画面の揺れ・閃光など)と、shaders に p0〜p7 の意味" }, { args: { name: "p_campfire" }, note: "1 つだけ、params の値まで" }],
   dx12_vfx_stats: [{ args: {}, note: "プール使用量・放出数と生存数(数フレーム遅れ)・VRAM。gpuFailed:true なら lastError を読む。sorted / sortCapacity / sortOverflow は半透明のソート(上限を超えた分は sortOverflow に数える)。読み取り専用" }],
   dx12_editor_state: [{ args: { scope: "mode" }, note: "結果の autosave.blockedByHumanEdits が true なら人の未保存の変更あり。人に保存を依頼する(dx12_guide {topic:'autosave'})" }],
   // W2 で足した method(統合で feature_coverage の欠けを埋めた)

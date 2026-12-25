@@ -28,13 +28,14 @@ function discoverPort() {
 
 const port = discoverPort();
 const sock = net.connect(port, "127.0.0.1");
+sock.setEncoding("utf8");   // 塊の境目で日本語の 1 文字が割れても化けない
 let buf = "";
 const result = await new Promise((resolve, reject) => {
   const t = setTimeout(() => reject(new Error("timeout: エンジンが応答しない(別セッションが握っていないか確認)")), 15000);
   sock.on("error", (e) => reject(new Error(`エンジンに繋がらない (127.0.0.1:${port}): ${e.message}`)));
   sock.on("connect", () => sock.write(JSON.stringify({ id: 1, method: "describe_mcp_manifest", params: {} }) + "\n"));
   sock.on("data", (d) => {
-    buf += d.toString();
+    buf += d;
     const i = buf.indexOf("\n");
     if (i < 0) return;
     clearTimeout(t);
